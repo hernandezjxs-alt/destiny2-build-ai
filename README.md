@@ -83,3 +83,7 @@ Para pruebas locales, crea .streamlit/secrets.toml con las tres entradas indicad
 - Se prioriza el perfil Cross Save principal que Bungie declara compatible con PlayStation.
 - Los perfiles sobrescritos se descartan para evitar consultar datos antiguos.
 - Ante errores del arsenal se presenta un diagnóstico técnico acotado sin exponer credenciales.
+
+
+## Robustez del parser
+- El motor tolera componentes Bungie con valores escalares y objetos incompletos al procesar estadísticas, Poder, sockets y perks.
