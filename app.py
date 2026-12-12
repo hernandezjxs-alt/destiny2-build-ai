@@ -288,25 +288,55 @@ def main():
         if profiles:
             st.markdown("#### Perfiles de Destiny vinculados")
             rows = []
+            platform_names = {
+                1: "Xbox",
+                2: "PlayStation",
+                3: "Steam",
+                4: "Battle.net",
+                5: "Stadia",
+                6: "Epic Games",
+                10: "Demonio",
+                254: "Bungie.net",
+            }
             for profile in profiles:
-                info = profile.get("id") or {}
+                # GetLinkedProfiles devuelve DestinyProfileUserInfoCard:
+                # membershipType, membershipId y displayName están en la raíz,
+                # no dentro de una propiedad "id".
+                membership_type = profile.get("membershipType")
+                applicable_types = profile.get("applicableMembershipTypes") or []
+                platform_label = platform_names.get(
+                    membership_type, f"Tipo {membership_type}"
+                )
+                if PLAYSTATION_MEMBERSHIP_TYPE in applicable_types and membership_type != PLAYSTATION_MEMBERSHIP_TYPE:
+                    platform_label += " (Cross Save incluye PlayStation)"
                 rows.append({
-                    "Plataforma": info.get("membershipType"),
-                    "Nombre": info.get("displayName") or info.get("bungieGlobalDisplayName"),
-                    "ID de membresía": info.get("membershipId"),
+                    "Plataforma": platform_label,
+                    "Nombre": (
+                        profile.get("bungieGlobalDisplayName")
+                        or profile.get("displayName")
+                        or profile.get("supplementalDisplayName")
+                        or "Nombre no disponible"
+                    ),
+                    "ID de membresía": profile.get("membershipId") or "No disponible",
                     "Cross Save principal": bool(profile.get("isCrossSavePrimary")),
                 })
             st.dataframe(rows, use_container_width=True, hide_index=True)
             psn_profiles = [
                 p for p in profiles
-                if (p.get("id") or {}).get("membershipType") == PLAYSTATION_MEMBERSHIP_TYPE
+                if (
+                    p.get("membershipType") == PLAYSTATION_MEMBERSHIP_TYPE
+                    or PLAYSTATION_MEMBERSHIP_TYPE in (p.get("applicableMembershipTypes") or [])
+                )
             ]
             if psn_profiles:
-                st.success("Se detectó un perfil de PlayStation vinculado.")
+                st.success(
+                    "Se detectó una cuenta compatible con PlayStation. "
+                    "El perfil principal de Cross Save se utilizará para consultar Destiny 2."
+                )
             else:
                 st.warning(
-                    "No aparece un perfil PlayStation en los perfiles visibles. "
-                    "Revisa Cross Save y la vinculación de plataformas en Bungie."
+                    "Bungie devolvió perfiles, pero ninguno indica una vinculación con PlayStation. "
+                    "Revisa Cross Save y las cuentas vinculadas en Bungie."
                 )
 
     st.divider()
