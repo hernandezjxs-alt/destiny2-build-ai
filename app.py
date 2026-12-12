@@ -210,6 +210,34 @@ def format_character_rows(profile_response: dict) -> list[dict]:
         })
     return rows
 
+def load_character_equipment(
+    config: dict, access_token: str, membership_type: int,
+    membership_id: str, character_id: str
+) -> dict:
+    path = (
+        f"/Destiny2/{membership_type}/Profile/{membership_id}/"
+        f"Character/{character_id}/"
+    )
+    return bungie_get(
+        config, access_token, path,
+        {"components": "205,300,302,305,310"},
+    )
+
+
+def format_equipment_rows(equipment_response: dict) -> list[dict]:
+    component = equipment_response.get("equipment") or {}
+    items = component.get("data") or []
+    rows = []
+    for item in items:
+        rows.append({
+            "Objeto hash": item.get("itemHash"),
+            "Tipo de ranura": item.get("bucketHash"),
+            "Equipado": bool(item.get("isEquipped")),
+            "Poder": item.get("primaryStat", {}).get("value"),
+            "Instancia": item.get("itemInstanceId"),
+        })
+    return rows
+
 
 def process_oauth_callback(config: dict):
     params = st.query_params
@@ -419,8 +447,32 @@ def main():
                 )
                 warlocks = [row for row in character_rows if row["Clase"] == "Hechicero"]
                 if warlocks:
-                    st.success(f"Encontré {len(warlocks)} Hechicero(s). El siguiente paso será leer su equipamiento.")
+                    st.success(f"Encontré {len(warlocks)} Hechicero(s).")
                     st.session_state["warlock_character_ids"] = [row["character_id"] for row in warlocks]
+                    profile_ref = st.session_state.get("destiny_character_profile", {})
+                    for index, warlock in enumerate(warlocks, start=1):
+                        st.markdown(f"#### Equipamiento del Hechicero {index}")
+                        if st.button(
+                            f"Consultar equipamiento — Hechicero {index}",
+                            key=f"load_gear_{warlock['character_id']}",
+                            use_container_width=True,
+                        ):
+                            try:
+                                with st.spinner("Consultando armas y armadura..."):
+                                    gear = load_character_equipment(
+                                        config, access_token,
+                                        int(profile_ref["membership_type"]),
+                                        str(profile_ref["membership_id"]),
+                                        warlock["character_id"],
+                                    )
+                                st.session_state[f"gear_{warlock['character_id']}"] = format_equipment_rows(gear)
+                            except requests.RequestException:
+                                st.error("No se pudo consultar el equipamiento. Verifica que el permiso de inventario esté habilitado en Bungie.")
+                            except (KeyError, ValueError, TypeError):
+                                st.error("No se pudo identificar el personaje para consultar su equipamiento.")
+                        gear_rows = st.session_state.get(f"gear_{warlock['character_id']}", [])
+                        if gear_rows:
+                            st.dataframe(gear_rows, use_container_width=True, hide_index=True)
                 else:
                     st.warning("No aparece ningún Hechicero en los personajes devueltos por Bungie.")
             elif "destiny_characters" in st.session_state:
