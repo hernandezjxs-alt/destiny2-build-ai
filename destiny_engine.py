@@ -234,11 +234,10 @@ def _collect_hashes(profile_response: dict) -> tuple[set[int], set[int], set[int
     for item in _items(profile_response.get("profileInventory")):
         add_item(item)
     for component_name in ("characterInventories", "characterEquipment"):
-        component_map = profile_response.get(component_name) or {}
-        if isinstance(component_map, dict):
-            for component in component_map.values():
-                for item in _items(component):
-                    add_item(item)
+        component_map = _character_component_map(profile_response.get(component_name))
+        for character_component in component_map.values():
+            for item in _items(character_component):
+                add_item(item)
     return item_hashes, stat_hashes, bucket_hashes
 
 
@@ -329,7 +328,9 @@ def _extract_item_rows(
 
 
 def _items(component: dict) -> list[dict]:
-    data = _as_dict(component).get("data")
+    """Read inventory items from either a single-component or per-character response."""
+    component = _as_dict(component)
+    data = component.get("data", component)
     if isinstance(data, dict):
         values = data.get("items") or []
     elif isinstance(data, list):
@@ -337,6 +338,13 @@ def _items(component: dict) -> list[dict]:
     else:
         values = []
     return [item for item in values if isinstance(item, dict)]
+
+
+def _character_component_map(component: dict) -> dict:
+    """Unwrap Bungie's DictionaryComponentResponse.data keyed by characterId."""
+    component = _as_dict(component)
+    data = component.get("data", component)
+    return _as_dict(data)
 
 
 def _score_weapon(row: dict) -> tuple[int, list[str]]:
@@ -367,16 +375,16 @@ def build_full_arsenal(profile_response: dict, manifest_db_path: str) -> dict:
     bucket_defs = _fetch_definitions(manifest_db_path, "DestinyInventoryBucketDefinition", bucket_hashes)
 
     characters_data = (profile_response.get("characters") or {}).get("data") or {}
-    character_inventories = profile_response.get("characterInventories") or {}
-    character_equipment = profile_response.get("characterEquipment") or {}
+    character_inventories = _character_component_map(profile_response.get("characterInventories"))
+    character_equipment = _character_component_map(profile_response.get("characterEquipment"))
     class_names = {0: "Titán", 1: "Cazador", 2: "Hechicero"}
     result = {"characters": {}, "vault": [], "vault_total": 0, "total_items": 0}
 
     for character_id, character in characters_data.items():
         if not isinstance(character, dict):
             continue
-        inventory_items = _items(_as_dict(character_inventories).get(str(character_id)))
-        equipment_items = _items(_as_dict(character_equipment).get(str(character_id)))
+        inventory_items = _items(character_inventories.get(str(character_id)))
+        equipment_items = _items(character_equipment.get(str(character_id)))
         class_name = class_names.get(character.get("classType"), "Personaje")
         equipped = _extract_item_rows(equipment_items, item_components, item_defs, stat_defs, bucket_defs)
         inventory = _extract_item_rows(inventory_items, item_components, item_defs, stat_defs, bucket_defs)
