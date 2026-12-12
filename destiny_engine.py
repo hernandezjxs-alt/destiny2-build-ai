@@ -167,16 +167,14 @@ def _item_instance_details(item_components: dict, instance_id: str) -> dict:
 
 
 def _definition_name(definition: dict | None) -> str:
-    if not definition:
-        return ""
-    props = definition.get("displayProperties") or {}
+    definition = _as_dict(definition)
+    props = _as_dict(definition.get("displayProperties"))
     return props.get("name") or definition.get("itemTypeDisplayName") or ""
 
 
 def _icon_url(definition: dict | None) -> str:
-    if not definition:
-        return ""
-    icon = (definition.get("displayProperties") or {}).get("icon") or ""
+    definition = _as_dict(definition)
+    icon = _as_dict(definition.get("displayProperties")).get("icon") or ""
     if icon.startswith("/"):
         return BUNGIE_ORIGIN + icon
     return icon
@@ -331,7 +329,7 @@ def _extract_item_rows(
 
 
 def _items(component: dict) -> list[dict]:
-    data = _as_dict(_as_dict(component).get("data"))
+    data = _as_dict(component).get("data")
     if isinstance(data, dict):
         values = data.get("items") or []
     elif isinstance(data, list):
