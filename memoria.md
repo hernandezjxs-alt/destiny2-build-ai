@@ -133,20 +133,14 @@ No registrar valores de secretos, access tokens o refresh tokens en memoria, bit
 - Validación posterior a la integración del adaptador generativo: GitHub Actions ejecución #17 finalizada en `success`; instalación de dependencias, compilación de los cuatro módulos y pruebas unitarias completadas. La API externa sigue sin credenciales y no se ha probado con proveedor real.
 
 
-## Modelo de publicación elegido — 2026-12-11
-- Decisión del propietario: **A — aplicación pública gratuita para cualquier jugador**.
-- No se solicitará que cada jugador cree ni registre su propia API key de Bungie.
-- La aplicación utilizará una integración central registrada por el propietario, sujeta a las condiciones, límites, aprobación y políticas vigentes de Bungie.
-- Cada jugador autorizará individualmente su cuenta mediante OAuth; los tokens serán propios de su sesión y nunca se compartirán entre usuarios.
-- El usuario solo podrá consultar sus propios personajes, inventario y Bóveda. No se ofrecerán funciones de pago ni premium en el alcance elegido.
-- Antes de anunciar disponibilidad pública, verificar con Bungie los requisitos para distribución/uso público, cuotas, OAuth y tratamiento de datos. No se presume que el registro actual ya tenga aprobación para uso público a escala.
+## Alcance actualizado — uso personal del propietario
+- El propietario corrigió la decisión anterior: la aplicación debe quedar para uso exclusivo de su propia cuenta Bungie, no como producto público multiusuario.
+- No compartir el enlace como aplicación privada hasta implementar y verificar la allowlist por Bungie membership ID.
+- La autenticación sigue usando la integración Bungie central y OAuth Authorization Code; no se solicita contraseña de PlayStation.
 
-
-## Seguridad multiusuario — implementación parcial
-- OAuth state firmado HMAC y ligado al st.session_state de la sesión iniciadora; TTL de 10 minutos y consumo de un solo uso.
-- La verificación compara el callback con el state guardado en la sesión, además de validar firma y antigüedad.
-- Al desconectar se limpian token, state, perfiles, personajes, referencia de perfil y arsenal para evitar residuos al cambiar de cuenta en el mismo navegador.
-- Se evita mostrar el Bungie membership ID en la interfaz.
-- Las llamadas API incorporan User-Agent identificable.
-- Los tokens permanecen en st.session_state aislado por sesión; no hay persistencia entre reinicios ni almacenamiento central de credenciales. Esto es intencional para la fase actual, pero las sesiones pueden perderse al reiniciar Streamlit.
-- Pendiente: prueba simultánea de dos cuentas reales, validación del despliegue, revisión de rate limits y confirmación del estado Public/Private de la aplicación Bungie en su portal. No declarar producción multiusuario lista hasta completar estas verificaciones.
+## Corrección de OAuth state — 2026-12-12
+- Causa probable del error reportado: `verify_signed_state` exigía encontrar el valor en `st.session_state`. El retorno desde Bungie puede reanudar Streamlit en una sesión de ejecución diferente y provocar un rechazo aunque la firma sea válida.
+- `make_signed_state` ahora genera state con timestamp, nonce criptográfico y HMAC, sin escribirlo en `st.session_state`.
+- `verify_signed_state` valida estructura, firma y TTL de 10 minutos de forma stateless.
+- Commit: `196fd4ab2863549414537d163b64a53d5761cb8e`.
+- Pendiente: validar el retorno OAuth real en Streamlit Cloud y activar el bloqueo por propietario con el Bungie membership ID confirmado.
