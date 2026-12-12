@@ -80,3 +80,9 @@ No registrar valores de secretos, access tokens o refresh tokens en memoria, bit
 - Filtro de clase para evitar recomendar armadura de otra clase cuando el Manifest expone el dato.
 - Ranking de armas DPS contextualizado al personaje seleccionado, manteniendo acceso a armas de Bóveda.
 - La aplicación recomienda; no transfiere ni equipa automáticamente.
+
+
+## Diseño visual
+- Tema oscuro permanente en Streamlit mediante `.streamlit/config.toml`.
+- Fondo #0B1020, superficies #151D32, texto claro y acento azul #4F8CFF.
+- La aplicación debe conservar el tema oscuro en todas sus pantallas.
