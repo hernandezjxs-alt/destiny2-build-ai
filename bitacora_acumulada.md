@@ -117,3 +117,11 @@ El usuario pidió poder cambiar de personaje y ejecutar el mismo análisis, adem
 ## 2026-12-11 — Tema oscuro permanente
 - Se creó `.streamlit/config.toml` con `base = "dark"` y una paleta azul oscura.
 - La interfaz queda configurada para iniciar siempre en modo oscuro, independientemente del tema del dispositivo.
+
+
+## 2026-12-12 — Corrección de perfil Cross Save y diagnóstico de arsenal
+- Se corrigió el criterio de selección: primero se utiliza el perfil principal de Cross Save aplicable a PlayStation y no un perfil PSN sobrescrito.
+- Se excluyen perfiles marcados como `isOverridden`.
+- Se robusteció la lectura de componentes de inventario ausentes/vacíos.
+- El error del arsenal ahora muestra tipo y mensaje técnico acotado, sin exponer tokens ni encabezados de autorización.
+- Pendiente: validar con la cuenta real que los tres personajes y sus objetos aparecen con la membresía principal correcta; revisar la Luz 10 del Cazador contra la respuesta real de Bungie.
