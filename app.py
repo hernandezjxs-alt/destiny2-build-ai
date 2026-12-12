@@ -226,14 +226,26 @@ def load_character_equipment(
 
 def format_equipment_rows(equipment_response: dict) -> list[dict]:
     component = equipment_response.get("equipment") or {}
-    items = component.get("data") or []
+    data = component.get("data") or {}
+    # Bungie entrega CharacterEquipmentComponent.data como un objeto
+    # que contiene la lista "items", no como una lista directamente.
+    if isinstance(data, dict):
+        items = data.get("items") or []
+    elif isinstance(data, list):
+        items = data
+    else:
+        items = []
+
     rows = []
     for item in items:
+        if not isinstance(item, dict):
+            continue
+        primary_stat = item.get("primaryStat") or {}
         rows.append({
             "Objeto hash": item.get("itemHash"),
             "Tipo de ranura": item.get("bucketHash"),
             "Equipado": bool(item.get("isEquipped")),
-            "Poder": item.get("primaryStat", {}).get("value"),
+            "Poder": primary_stat.get("value") if isinstance(primary_stat, dict) else None,
             "Instancia": item.get("itemInstanceId"),
         })
     return rows
