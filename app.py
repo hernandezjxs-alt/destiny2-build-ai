@@ -284,6 +284,7 @@ def process_oauth_callback(config: dict):
     oauth_error = params.get("error")
 
     if oauth_error:
+        st.session_state.pop("bungie_oauth_state", None)
         st.error("La autorización de Bungie fue cancelada o rechazada.")
         st.query_params.clear()
         return
@@ -372,7 +373,7 @@ def main():
         token_data = st.session_state.get("bungie_token", {})
         membership_id = token_data.get("membership_id")
         if membership_id:
-            st.caption(f"Cuenta Bungie vinculada: ID {membership_id}")
+            st.caption("Cuenta Bungie vinculada correctamente.")
 
         col1, col2 = st.columns(2)
         with col1:
@@ -391,11 +392,19 @@ def main():
                     st.warning(str(exc))
         with col2:
             if st.button("Desconectar", use_container_width=True):
-                st.session_state.pop("bungie_token", None)
-                st.session_state.pop("bungie_connected", None)
-                st.session_state.pop("linked_profiles", None)
-                st.session_state.pop("destiny_characters", None)
-                st.session_state.pop("warlock_character_ids", None)
+                # Clear every account-scoped value so a second player using
+                # this same browser session cannot inherit the previous account's data.
+                for key in (
+                    "bungie_token",
+                    "bungie_connected",
+                    "bungie_oauth_state",
+                    "linked_profiles",
+                    "destiny_characters",
+                    "destiny_character_profile",
+                    "warlock_character_ids",
+                    "full_arsenal",
+                ):
+                    st.session_state.pop(key, None)
                 st.rerun()
 
         profiles = st.session_state.get("linked_profiles", [])
