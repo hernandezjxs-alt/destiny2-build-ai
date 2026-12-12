@@ -676,6 +676,12 @@ def main():
                                 )
                             else:
                                 st.info("Bungie no devolvió objetos equipados para este personaje.")
+                                diag = character_data.get("diagnostics", {})
+                                st.caption(
+                                    "Diagnóstico seguro: componente presente="
+                                    f"{diag.get('equipment_component_present')}; "
+                                    f"objetos recibidos={diag.get('equipment_items_received', 0)}."
+                                )
                             st.markdown("**Inventario del personaje**")
                             if character_data["inventory"]:
                                 st.dataframe(
@@ -686,6 +692,12 @@ def main():
                                 )
                             else:
                                 st.info("No hay objetos no equipados disponibles para mostrar.")
+                                diag = character_data.get("diagnostics", {})
+                                st.caption(
+                                    "Diagnóstico seguro: componente presente="
+                                    f"{diag.get('inventory_component_present')}; "
+                                    f"objetos recibidos={diag.get('inventory_items_received', 0)}."
+                                )
                             armor_rows = [row for row in character_data["equipped"] if row.get("Tipo") == "Armadura"]
                             if armor_rows:
                                 totals = {}
