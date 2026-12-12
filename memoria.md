@@ -41,6 +41,8 @@ No registrar valores de secretos, access tokens o refresh tokens en memoria, bit
 
 ## Estado técnico
 ### Implementado
+- Consulta consolidada del arsenal mediante GetProfile: personajes, equipamiento, inventarios de cada personaje y Bóveda.
+- Normalización de objetos de inventario/equipamiento y conteos por personaje y cuenta.
 - Esqueleto Streamlit inicial.
 - Lectura de los tres secretos desde st.secrets.
 - URL de autorización Bungie.
@@ -53,14 +55,13 @@ No registrar valores de secretos, access tokens o refresh tokens en memoria, bit
 ### Pendiente
 1. Probar OAuth real en el despliegue.
 2. Confirmar que Bungie devuelve la membresía PlayStation esperada.
-3. Consultar perfil Destiny 2 con componentes de personajes e inventario.
-4. Descargar y consultar el Destiny Manifest para resolver nombres, perks, estadísticas e iconos.
-5. Construir inventario normalizado y filtros de Hechicero.
-6. Motor de evaluación DPS: armas, perks, subclase, fragmentos, aspectos, mods, buffs/debuffs, rotación y duración de fase.
-7. Presentar builds recomendadas con supuestos y evidencia.
-8. Diseñar almacenamiento seguro de tokens persistentes.
-9. Implementar flujo de aprobación explícita antes de cualquier acción de equipamiento.
-10. Añadir pruebas automatizadas, manejo de rate limits y errores de API.
+3. Resolver los hashes de objetos mediante el Destiny Manifest para mostrar nombres, iconos, perks y estadísticas.
+4. Construir inventario normalizado y filtros de Hechicero.
+5. Motor de evaluación DPS: armas, perks, subclase, fragmentos, aspectos, mods, buffs/debuffs, rotación y duración de fase.
+6. Presentar builds recomendadas con supuestos y evidencia.
+7. Diseñar almacenamiento seguro de tokens persistentes.
+8. Implementar flujo de aprobación explícita antes de cualquier acción de equipamiento.
+9. Añadir pruebas automatizadas, manejo de rate limits y errores de API.
 
 ## Decisiones
 - No solicitar ni almacenar contraseña de PlayStation.
