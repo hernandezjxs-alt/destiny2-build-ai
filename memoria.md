@@ -99,3 +99,10 @@ No registrar valores de secretos, access tokens o refresh tokens en memoria, bit
 - La respuesta de componentes puede contener valores escalares (por ejemplo, estadísticas numéricas) además de objetos JSON.
 - El motor normaliza objetos antes de acceder a propiedades y admite valores numéricos directos para estadísticas y Poder.
 - Se filtran entradas inesperadas en sockets, perks y personajes para evitar que un valor entero detenga el procesamiento de todo el arsenal.
+
+
+## Corrección de estructura de componentes por personaje
+- Bungie entrega `characterInventories` y `characterEquipment` como componentes diccionario con una envoltura superior `data`, cuyas claves son los IDs de personaje.
+- El parser ahora desenvuelve esa estructura antes de buscar los objetos por personaje y admite tanto el formato de componente individual como el objeto interno con `items`.
+- La lectura de la Bóveda (`profileInventory.data.items`) se mantiene compatible.
+- Pendiente: comprobar el resultado desplegado con la cuenta real y validar conteos de equipamiento/inventario para los tres personajes.
