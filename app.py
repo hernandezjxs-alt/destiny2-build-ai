@@ -600,6 +600,30 @@ def main():
                             "munición principal, especial y pesada."
                         )
 
+                    st.markdown("#### Optimizador de estadísticas de armadura")
+                    priority_stats = st.multiselect(
+                        "Estadísticas prioritarias",
+                        ["Resiliencia", "Disciplina", "Recuperación", "Intelecto", "Fuerza", "Movilidad"],
+                        default=["Resiliencia", "Disciplina"],
+                        key="armor_priority_stats",
+                        help="El optimizador buscará un set de cinco piezas entre tu inventario y la Bóveda.",
+                    )
+                    armor_build = recommend_armor_set(
+                        arsenal, selected_character_id, priority_stats
+                    )
+                    if armor_build.get("available"):
+                        st.dataframe(armor_build["pieces"], use_container_width=True, hide_index=True)
+                        st.write(
+                            "**Totales base:** "
+                            + " · ".join(
+                                f"{name}: {value} (tier {armor_build['tiers'][name]})"
+                                for name, value in armor_build["totals"].items()
+                            )
+                        )
+                        st.caption(armor_build["note"])
+                    else:
+                        st.info(armor_build.get("reason", "No hay piezas suficientes para optimizar la armadura."))
+
                     st.markdown("#### Analista de equipo")
                     for note in analyst_summary(power_report, builds, selected_character):
                         st.write(f"• {note}")
