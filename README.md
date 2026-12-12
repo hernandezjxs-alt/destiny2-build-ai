@@ -129,3 +129,10 @@ El análisis solo se ejecuta al pulsar el botón. Si no se configuran esas tres 
 
 ## Modelo de acceso público
 Destiny 2 Build AI se proyecta como una aplicación **gratuita y pública**. Los jugadores no tendrán que crear una API key propia: usarán la integración central de la aplicación y autorizarán su propia cuenta mediante Bungie OAuth. Cada sesión debe mantener aislados los tokens y datos de su propietario. La publicación abierta queda condicionada a cumplir los requisitos de Bungie, sus cuotas y políticas vigentes.
+
+
+### Seguridad multiusuario: avance implementado
+- El estado OAuth ahora queda vinculado a la sesión Streamlit que inició el flujo, tiene vencimiento y se consume al validarse; reduce el riesgo de CSRF y replay entre sesiones.
+- Al desconectar Bungie se eliminan los tokens y todos los datos de cuenta guardados en esa sesión (perfiles, personajes y arsenal).
+- Las peticiones incluyen un User-Agent identificable de la aplicación.
+- La separación de st.session_state es por sesión de navegador; todavía falta validar con dos cuentas reales en paralelo y revisar el despliegue.
