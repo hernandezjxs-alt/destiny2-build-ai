@@ -62,3 +62,13 @@ Para pruebas locales, crea .streamlit/secrets.toml con las tres entradas indicad
 ## Documentación
 - memoria.md: decisiones, arquitectura, requisitos y estado actual.
 - bitacora_acumulada.md: historial cronológico de avances y pendientes.
+
+
+## Cambio de personaje y optimización de nivel de Luz
+
+- La interfaz incorpora un selector de personaje para aplicar el mismo análisis al Titán, Cazador o Hechicero disponible en la cuenta.
+- Para el personaje seleccionado, compara por ranura el poder del objeto equipado con alternativas de mayor poder que ya existan en su inventario o en la Bóveda.
+- Filtra las piezas de la Bóveda por clase cuando el Manifest identifica una clase específica para el objeto.
+- Muestra recomendaciones de mejora y diferencia de poder; no mueve ni equipa piezas.
+- El ranking de armas DPS también se filtra por personaje e incluye las armas de la Bóveda.
+- La subida de Luz depende de las reglas vigentes de Destiny 2 y de los objetos que Bungie devuelva; esta función identifica mejoras disponibles, no garantiza un aumento inmediato del nivel total ni sustituye los límites de poder del juego.
