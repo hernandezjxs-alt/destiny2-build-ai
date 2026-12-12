@@ -3,10 +3,19 @@ import hashlib
 import hmac
 import secrets
 import time
+import sqlite3
+import zipfile
 from urllib.parse import urlencode
 
 import requests
 import streamlit as st
+
+from destiny_engine import (
+    COMPONENTS,
+    build_full_arsenal,
+    get_manifest_database,
+    weapon_recommendations,
+)
 
 APP_URL = "https://destiny2-build-ai-6dwoz7gekw4tacyjyhufde.streamlit.app/"
 BUNGIE_AUTHORIZE_URL = "https://www.bungie.net/en/oauth/authorize"
@@ -233,78 +242,10 @@ def load_full_arsenal(
         config,
         access_token,
         path,
-        {"components": "100,102,200,201,205,300,302,304,305,310"},
+        {"components": COMPONENTS},
     )
 
 
-def _items_from_component(component: dict) -> list[dict]:
-    if not isinstance(component, dict):
-        return []
-    data = component.get("data") or {}
-    if isinstance(data, dict):
-        items = data.get("items") or []
-    elif isinstance(data, list):
-        items = data
-    else:
-        items = []
-    return [item for item in items if isinstance(item, dict)]
-
-
-def format_inventory_rows(items: list[dict], item_components: dict | None = None) -> list[dict]:
-    item_components = item_components or {}
-    rows = []
-    for item in items:
-        if not isinstance(item, dict):
-            continue
-        instance_id = str(item.get("itemInstanceId") or "")
-        details = item_components.get(instance_id) or {}
-        stats = details.get("stats") or {}
-        primary_stat = item.get("primaryStat") or {}
-        power = primary_stat.get("value") if isinstance(primary_stat, dict) else None
-        if power is None:
-            power = (details.get("instances") or {}).get("primaryStat", {}).get("value")
-        rows.append({
-            "Objeto hash": item.get("itemHash"),
-            "Ranura": item.get("bucketHash"),
-            "Poder": power,
-            "Equipado": bool(item.get("isEquipped")),
-            "Instancia": instance_id or "—",
-            "Cantidad": item.get("quantity", 1),
-            "Estado": "Disponible",
-        })
-    return rows
-
-
-def build_full_arsenal(profile_response: dict) -> dict:
-    item_components = profile_response.get("itemComponents") or {}
-    characters = (profile_response.get("characters") or {}).get("data") or {}
-    character_inventories = profile_response.get("characterInventories") or {}
-    character_equipment = profile_response.get("characterEquipment") or {}
-    class_names = {0: "Titán", 1: "Cazador", 2: "Hechicero"}
-    result = {"characters": {}, "vault": []}
-
-    for character_id, character in characters.items():
-        inventory_component = character_inventories.get(str(character_id)) or {}
-        equipment_component = character_equipment.get(str(character_id)) or {}
-        inventory_items = _items_from_component(inventory_component)
-        equipment_items = _items_from_component(equipment_component)
-        all_items = equipment_items + inventory_items
-        result["characters"][str(character_id)] = {
-            "class_name": class_names.get(character.get("classType"), "Personaje"),
-            "light": character.get("light", "—"),
-            "equipped": format_inventory_rows(equipment_items, item_components),
-            "inventory": format_inventory_rows(inventory_items, item_components),
-            "total": len(all_items),
-        }
-
-    vault_component = profile_response.get("profileInventory") or {}
-    vault_items = _items_from_component(vault_component)
-    result["vault"] = format_inventory_rows(vault_items, item_components)
-    result["vault_total"] = len(vault_items)
-    result["total_items"] = sum(
-        character["total"] for character in result["characters"].values()
-    ) + len(vault_items)
-    return result
 
 
 def process_oauth_callback(config: dict):
@@ -523,14 +464,17 @@ def main():
                     use_container_width=True,
                 ):
                     try:
-                        with st.spinner("Consultando personajes, inventarios y Bóveda en Bungie..."):
+                        with st.spinner("Consultando arsenal y preparando el Manifest de Destiny 2..."):
                             full_data = load_full_arsenal(
                                 config, access_token,
                                 int(profile_ref["membership_type"]),
                                 str(profile_ref["membership_id"]),
                             )
-                        st.session_state["full_arsenal"] = build_full_arsenal(full_data)
-                        st.success("Arsenal actualizado desde Bungie.")
+                            manifest_data = bungie_get(config, access_token, "/Destiny2/Manifest/")
+                            manifest_db_path = get_manifest_database(config["api_key"], manifest_data)
+                            arsenal = build_full_arsenal(full_data, manifest_db_path)
+                        st.session_state["full_arsenal"] = arsenal
+                        st.success("Arsenal y definiciones de objetos actualizados.")
                     except requests.RequestException:
                         st.error(
                             "No se pudo consultar el arsenal. Comprueba que el permiso "
@@ -555,33 +499,72 @@ def main():
                             st.markdown("**Equipamiento actual**")
                             if character_data["equipped"]:
                                 st.dataframe(
-                                    character_data["equipped"],
+                                    [{k: v for k, v in row.items() if not k.startswith("_")} for row in character_data["equipped"]],
                                     use_container_width=True,
                                     hide_index=True,
+                                    column_config={"Icono": st.column_config.ImageColumn("Icono", width="small")},
                                 )
                             else:
                                 st.info("Bungie no devolvió objetos equipados para este personaje.")
                             st.markdown("**Inventario del personaje**")
                             if character_data["inventory"]:
                                 st.dataframe(
-                                    character_data["inventory"],
+                                    [{k: v for k, v in row.items() if not k.startswith("_")} for row in character_data["inventory"]],
                                     use_container_width=True,
                                     hide_index=True,
+                                    column_config={"Icono": st.column_config.ImageColumn("Icono", width="small")},
                                 )
                             else:
                                 st.info("No hay objetos no equipados disponibles para mostrar.")
+                            armor_rows = [row for row in character_data["equipped"] if row.get("Tipo") == "Armadura"]
+                            if armor_rows:
+                                totals = {}
+                                for armor in armor_rows:
+                                    for stat in str(armor.get("Estadísticas") or "").split(" | "):
+                                        if ": " not in stat:
+                                            continue
+                                        stat_name, stat_value = stat.rsplit(": ", 1)
+                                        try:
+                                            totals[stat_name] = totals.get(stat_name, 0) + int(stat_value)
+                                        except ValueError:
+                                            pass
+                                if totals:
+                                    st.markdown("**Estadísticas base de armadura equipada**")
+                                    st.dataframe(
+                                        [{"Estadística": name, "Total": value} for name, value in sorted(totals.items())],
+                                        use_container_width=True,
+                                        hide_index=True,
+                                    )
                     with st.expander(
                         f"Bóveda · {arsenal['vault_total']} objetos",
                         expanded=True,
                     ):
                         if arsenal["vault"]:
                             st.dataframe(
-                                arsenal["vault"],
+                                [{k: v for k, v in row.items() if not k.startswith("_")} for row in arsenal["vault"]],
                                 use_container_width=True,
                                 hide_index=True,
+                                column_config={"Icono": st.column_config.ImageColumn("Icono", width="small")},
                             )
                         else:
                             st.info("La Bóveda no devolvió objetos.")
+
+                    st.markdown("### Análisis orientativo de armas para DPS")
+                    st.caption(
+                        "Ranking heurístico de ventajas reconocidas en armas especiales y pesadas "
+                        "de personajes e inventario de la Bóveda. No es una simulación exacta de daño: "
+                        "el DPS real depende del jefe, fase, buffs, debuffs, mods, subclase y rotación."
+                    )
+                    recommendations = weapon_recommendations(arsenal)
+                    if recommendations:
+                        st.dataframe(
+                            recommendations,
+                            use_container_width=True,
+                            hide_index=True,
+                            column_config={"Icono": st.column_config.ImageColumn("Icono", width="small")},
+                        )
+                    else:
+                        st.info("No se encontraron armas especiales o pesadas para puntuar.")
             elif "destiny_characters" in st.session_state:
                 st.warning("Bungie no devolvió personajes para este perfil.")
 
@@ -590,13 +573,13 @@ def main():
     c1, c2, c3 = st.columns(3)
     c1.metric("OAuth", "Disponible")
     c2.metric("Perfiles", "Pendiente de consulta")
-    c3.metric("Optimizador DPS", "En desarrollo")
+    c3.metric("Optimizador DPS", "Análisis inicial")
 
     st.markdown("### Seguridad y alcance")
     st.write(
-        "Esta versión solo inicia sesión y consulta perfiles vinculados. "
-        "No mueve ni equipa objetos. Las credenciales y tokens no se muestran "
-        "ni se escriben en el repositorio."
+        "La aplicación consulta perfiles, personajes, inventarios, equipamiento y Bóveda; "
+        "enriquece los objetos con el Manifest y calcula un ranking heurístico inicial de armas. "
+        "No mueve ni equipa objetos. Las credenciales y tokens no se muestran ni se escriben en el repositorio."
     )
     st.caption(
         "La sesión OAuth se mantiene en la sesión activa de Streamlit. "
