@@ -114,3 +114,5 @@ El módulo `build_optimizer.py` añade:
 - `tests/test_build_optimizer.py` valida cálculo de Poder, datos incompletos, perfil de encuentro, composición de armas y optimización de armadura.
 - GitHub Actions ejecuta compilación Python y pruebas unitarias en cada push a `main` y en pull requests.
 - Las pruebas unitarias usan datos sintéticos; no sustituyen la validación con una cuenta real de Bungie.
+
+- Cuando un personaje aparece vacío, la interfaz muestra si Bungie entregó el componente y cuántos objetos recibió, sin exponer IDs de instancia ni credenciales.
