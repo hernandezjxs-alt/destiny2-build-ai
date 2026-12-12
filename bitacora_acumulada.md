@@ -180,3 +180,6 @@ El usuario pidió poder cambiar de personaje y ejecutar el mismo análisis, adem
 - Se añadió un adaptador configurable para proveedores compatibles con OpenAI Chat Completions. Requiere `AI_API_KEY`, `AI_BASE_URL` y `AI_MODEL` en Streamlit Secrets.
 - La solicitud es manual y bajo demanda; si no hay credenciales, se conserva el analista local. No se expone la clave ni el detalle de errores de red.
 - No se afirma que exista un proveedor conectado: falta configurar y validar credenciales reales.
+
+### Validación del analista generativo
+- GitHub Actions ejecución #17: `success`. Pasaron instalación de dependencias, compilación de `app.py`, `destiny_engine.py`, `build_optimizer.py`, `ai_analyst.py` y pruebas unitarias. No valida una llamada real a un proveedor generativo porque no se han configurado sus credenciales.
