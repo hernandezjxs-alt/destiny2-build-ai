@@ -61,3 +61,33 @@ El usuario pidió incorporar en una sola entrega la consulta de los demás perso
 - El commit se publicó en GitHub, pero aún debe comprobarse la ejecución real en Streamlit Cloud con la cuenta del usuario.
 - La tabla muestra hashes de Bungie; falta integrar el Destiny Manifest para resolver nombres, iconos, perks y estadísticas.
 - Confirmar que el permiso Bungie ReadDestinyInventoryAndVault esté habilitado y que la privacidad de inventario permita leer los datos.
+
+
+## 2026-12-11 — Integración de Manifest y análisis inicial de DPS
+
+### Objetivo de la entrega unificada
+Se amplió la consulta del arsenal para que la app muestre información útil y legible, no solamente hashes de objetos.
+
+### Cambios publicados
+- Nuevo módulo `destiny_engine.py`.
+- Obtiene la ruta del Manifest móvil publicada por Bungie y descarga su base SQLite versionada.
+- Prefiere la localización española del Manifest y utiliza caché de Streamlit para evitar descargarlo en cada interacción.
+- Resuelve nombres, iconos, descripciones, tipo de objeto, ranura y tipo de daño.
+- Lee estadísticas y sockets/perks de objetos instanciados cuando Bungie los entrega.
+- Enriquece equipamiento, inventarios de personajes y Bóveda.
+- Muestra los iconos en tablas de Streamlit.
+- Agrega estadísticas de armadura equipada por personaje.
+- Añade ranking heurístico de armas especiales y pesadas con ventajas conocidas de daño/rotación, incluyendo el inventario de la Bóveda.
+- El ranking declara expresamente que es orientativo y no una simulación exacta de DPS.
+- No se añadieron operaciones de transferencia ni equipamiento.
+
+### Commits
+- Motor de arsenal y Manifest: `0046e05`.
+- Integración del motor en Streamlit: `3fd68ed`.
+- Manifest en español y corrección del mapeo de elementos: `18cd5a8`.
+
+### Validación pendiente
+- Los cambios están publicados en GitHub; no se ha ejecutado una prueba real en Streamlit Cloud con la cuenta Bungie del usuario.
+- La primera descarga del Manifest puede tardar por el tamaño de la base SQLite; luego queda cacheada mientras viva el proceso de Streamlit.
+- La clasificación de perks y el ranking requieren validación visual con el inventario real.
+- El cálculo de DPS completo por encuentro, rotación, buffs/debuffs y sandbox vigente queda como siguiente iteración técnica; no debe presentarse el ranking heurístico como DPS matemáticamente exacto.
