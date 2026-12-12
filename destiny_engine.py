@@ -322,7 +322,7 @@ def _extract_item_rows(
             "_damage_type": definition.get("defaultDamageType"),
             "_bucket_hash": item.get("bucketHash"),
             "_power": power,
-            "_class_type": definition.get("classType", 0),
+            "_class_type": definition.get("classType"),
         })
     return rows
 
