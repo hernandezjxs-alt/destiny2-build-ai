@@ -150,3 +150,22 @@ El usuario pidió poder cambiar de personaje y ejecutar el mismo análisis, adem
 - Commit publicado: `e027b8c70b219292d041d57aac58a38b1caf3350`.
 - Falta que Streamlit Cloud despliegue y que el usuario vuelva a consultar el arsenal. No se afirma todavía que los objetos personales ya estén visibles.
 - Siguiente fase funcional: motor estadístico Python para progresión de Poder y optimizador de builds PvE/DPS, complementado por analista IA explicable; todas las acciones de equipar/mover seguirán sujetas a aprobación explícita.
+
+
+## 2026-12-11 — Motor estadístico y optimizador PvE inicial
+
+### Implementación publicada
+- Se creó `build_optimizer.py` para separar la lógica de análisis de la interfaz.
+- Estimación de Poder de equipo por ocho ranuras, usando el mejor objeto disponible entre personaje e inventario de Bóveda. Se informa como estimación de equipo, excluyendo bonus de artefacto; si faltan ranuras no se inventa un valor.
+- Se añadió ranking de tríos de armas principal/especial/pesada y perfiles de encuentro (ventana corta, daño sostenido y precisión).
+- Se añadió optimizador de armadura que selecciona cinco piezas según prioridades configurables y muestra totales/tier de estadísticas base.
+- La interfaz muestra recomendaciones y explicaciones para el personaje seleccionado.
+- El analista es determinista, auditable y no requiere API externa; no se presenta como un modelo LLM.
+- Se corrigió el tratamiento de classType ausente para no asumir que un objeto desconocido pertenece al Titán y excluirlo de otros personajes.
+- Se añadieron pruebas unitarias sintéticas y GitHub Actions para compilación y ejecución de tests.
+
+### Alcance y validación
+- Las puntuaciones de armas son heurísticas, no daño por segundo medido.
+- No se modelan todavía mods, costes de energía, cooldowns exactos, aspectos/fragmentos completos, artefacto, buffs/debuffs, rotaciones ni mecánicas concretas de cada jefe.
+- No se ejecutó todavía una prueba de integración contra la cuenta Bungie del usuario ni se confirmó el resultado del workflow CI.
+- No se realizan cambios dentro del juego. Cualquier futura transferencia/equipamiento requerirá vista previa y aprobación explícita.
