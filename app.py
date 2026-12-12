@@ -175,20 +175,30 @@ def load_linked_profiles(config: dict, access_token: str, membership_id: str) ->
     return bungie_get(config, access_token, path, {"getAllMemberships": "true"})
 
 def select_destiny_membership(profiles: list[dict]) -> dict | None:
-    # Prefer the actual PlayStation membership; otherwise use the Cross Save
-    # primary profile only when Bungie marks PlayStation as an applicable platform.
-    psn = [
+    """Choose the single canonical Destiny profile that represents PlayStation.
+
+    With Cross Save enabled, the primary membership may be hosted on another
+    platform. Prefer that primary profile when Bungie says it applies to PSN;
+    never select an overridden/stale platform profile just because it is PSN.
+    """
+    eligible = [
         p for p in profiles
+        if (
+            p.get("membershipType") == PLAYSTATION_MEMBERSHIP_TYPE
+            or PLAYSTATION_MEMBERSHIP_TYPE in (p.get("applicableMembershipTypes") or [])
+        )
+        and not p.get("isOverridden", False)
+    ]
+    primary = [p for p in eligible if p.get("isCrossSavePrimary")]
+    if primary:
+        return primary[0]
+    native_psn = [
+        p for p in eligible
         if p.get("membershipType") == PLAYSTATION_MEMBERSHIP_TYPE
     ]
-    if psn:
-        return next((p for p in psn if p.get("isCrossSavePrimary")), psn[0])
-
-    cross_save = [
-        p for p in profiles
-        if PLAYSTATION_MEMBERSHIP_TYPE in (p.get("applicableMembershipTypes") or [])
-    ]
-    return next((p for p in cross_save if p.get("isCrossSavePrimary")), None)
+    if native_psn:
+        return native_psn[0]
+    return eligible[0] if eligible else None
 
 
 def load_destiny_characters(
@@ -482,8 +492,14 @@ def main():
                             "ReadDestinyInventoryAndVault esté habilitado y que la privacidad "
                             "del inventario permita la consulta."
                         )
-                    except (KeyError, ValueError, TypeError, AttributeError):
-                        st.error("Bungie devolvió datos con un formato que no pudimos procesar.")
+                    except (KeyError, ValueError, TypeError, AttributeError, sqlite3.Error) as exc:
+                        st.error("No pudimos interpretar la respuesta del arsenal de Bungie.")
+                        # Safe diagnostic: exception type/message only; never show tokens or headers.
+                        st.caption(f"Diagnóstico técnico: {type(exc).__name__}: {str(exc)[:240]}")
+                        st.info(
+                            "Se conservaron los datos de personajes. Verifica que el perfil "
+                            "principal de Cross Save sea el que contiene tus personajes de PlayStation."
+                        )
 
                 arsenal = st.session_state.get("full_arsenal")
                 if arsenal:
