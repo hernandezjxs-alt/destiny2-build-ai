@@ -127,12 +127,12 @@ Se puede conectar cualquier proveedor compatible con `/chat/completions` sin cam
 El análisis solo se ejecuta al pulsar el botón. Si no se configuran esas tres claves, funciona el analista local determinista. No se incluyen claves en Git ni se muestran errores sensibles.
 
 
-## Modelo de acceso público
-Destiny 2 Build AI se proyecta como una aplicación **gratuita y pública**. Los jugadores no tendrán que crear una API key propia: usarán la integración central de la aplicación y autorizarán su propia cuenta mediante Bungie OAuth. Cada sesión debe mantener aislados los tokens y datos de su propietario. La publicación abierta queda condicionada a cumplir los requisitos de Bungie, sus cuotas y políticas vigentes.
+## Modo de uso personal
+La configuración actual se orienta al uso personal del propietario, no a ofrecer un servicio multiusuario. La aplicación no debe anunciarse ni compartirse como servicio público hasta implementar una lista de cuentas Bungie autorizadas y validar los requisitos de distribución de Bungie.
 
-
-### Seguridad multiusuario: avance implementado
-- El estado OAuth ahora queda vinculado a la sesión Streamlit que inició el flujo, tiene vencimiento y se consume al validarse; reduce el riesgo de CSRF y replay entre sesiones.
-- Al desconectar Bungie se eliminan los tokens y todos los datos de cuenta guardados en esa sesión (perfiles, personajes y arsenal).
-- Las peticiones incluyen un User-Agent identificable de la aplicación.
-- La separación de st.session_state es por sesión de navegador; todavía falta validar con dos cuentas reales en paralelo y revisar el despliegue.
+### OAuth: corrección aplicada
+- El `state` OAuth se firma con HMAC, incluye nonce aleatorio y vencimiento de 10 minutos.
+- La validación ya no depende de `st.session_state`, porque Streamlit puede reanudar el callback en una sesión de ejecución distinta después del retorno desde Bungie.
+- El token y los datos de Destiny permanecen en la sesión activa; al desconectar se limpian los datos de cuenta.
+- Esta corrección resuelve la dependencia de sesión que provocaba falsos rechazos de `state`; todavía debe probarse con el OAuth real desplegado.
+- **Bloqueo por propietario pendiente:** para garantizar que solo la cuenta del propietario pueda entrar, falta configurar una allowlist con su Bungie membership ID. No compartir el enlace como acceso privado hasta completar ese control.
