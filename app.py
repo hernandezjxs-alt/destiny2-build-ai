@@ -164,6 +164,52 @@ def load_linked_profiles(config: dict, access_token: str, membership_id: str) ->
     )
     return bungie_get(config, access_token, path, {"getAllMemberships": "true"})
 
+def select_destiny_membership(profiles: list[dict]) -> dict | None:
+    # Prefer the actual PlayStation membership; otherwise use the Cross Save
+    # primary profile only when Bungie marks PlayStation as an applicable platform.
+    psn = [
+        p for p in profiles
+        if p.get("membershipType") == PLAYSTATION_MEMBERSHIP_TYPE
+    ]
+    if psn:
+        return next((p for p in psn if p.get("isCrossSavePrimary")), psn[0])
+
+    cross_save = [
+        p for p in profiles
+        if PLAYSTATION_MEMBERSHIP_TYPE in (p.get("applicableMembershipTypes") or [])
+    ]
+    return next((p for p in cross_save if p.get("isCrossSavePrimary")), None)
+
+
+def load_destiny_characters(
+    config: dict, access_token: str, membership_type: int, membership_id: str
+) -> dict:
+    path = f"/Destiny2/{membership_type}/Profile/{membership_id}/"
+    return bungie_get(
+        config,
+        access_token,
+        path,
+        {"components": "100,200,201,205"},
+    )
+
+
+def format_character_rows(profile_response: dict) -> list[dict]:
+    character_component = profile_response.get("characters") or {}
+    characters = character_component.get("data") or {}
+    class_names = {0: "Titán", 1: "Cazador", 2: "Hechicero"}
+    race_names = {0: "Humano", 1: "Despertado", 2: "Exo"}
+    rows = []
+    for character_id, character in characters.items():
+        class_type = character.get("classType")
+        rows.append({
+            "character_id": str(character_id),
+            "Clase": class_names.get(class_type, f"Clase {class_type}"),
+            "Luz": character.get("light", "—"),
+            "Raza": race_names.get(character.get("raceType"), "—"),
+            "Última vez": character.get("dateLastPlayed", "—"),
+        })
+    return rows
+
 
 def process_oauth_callback(config: dict):
     params = st.query_params
@@ -282,6 +328,8 @@ def main():
                 st.session_state.pop("bungie_token", None)
                 st.session_state.pop("bungie_connected", None)
                 st.session_state.pop("linked_profiles", None)
+                st.session_state.pop("destiny_characters", None)
+                st.session_state.pop("warlock_character_ids", None)
                 st.rerun()
 
         profiles = st.session_state.get("linked_profiles", [])
@@ -338,6 +386,45 @@ def main():
                     "Bungie devolvió perfiles, pero ninguno indica una vinculación con PlayStation. "
                     "Revisa Cross Save y las cuentas vinculadas en Bungie."
                 )
+
+            selected_profile = select_destiny_membership(profiles)
+            if selected_profile:
+                st.markdown("#### Personajes de Destiny 2")
+                if st.button("Consultar mis personajes", type="primary", use_container_width=True):
+                    try:
+                        selected_type = int(selected_profile.get("membershipType"))
+                        selected_id = str(selected_profile.get("membershipId"))
+                        if not selected_id or selected_id == "None":
+                            raise ValueError("Bungie no entregó un ID de membresía válido.")
+                        with st.spinner("Recuperando personajes desde Bungie..."):
+                            destiny_data = load_destiny_characters(
+                                config, access_token, selected_type, selected_id
+                            )
+                        st.session_state["destiny_characters"] = format_character_rows(destiny_data)
+                        st.session_state["destiny_character_profile"] = {
+                            "membership_type": selected_type,
+                            "membership_id": selected_id,
+                        }
+                    except requests.RequestException:
+                        st.error("No se pudieron recuperar los personajes. Revisa los permisos de privacidad de tu perfil en Bungie.")
+                    except (ValueError, TypeError):
+                        st.error("No se pudo identificar el perfil de Destiny para consultar personajes.")
+
+            character_rows = st.session_state.get("destiny_characters", [])
+            if character_rows:
+                st.dataframe(
+                    [{k: v for k, v in row.items() if k != "character_id"} for row in character_rows],
+                    use_container_width=True,
+                    hide_index=True,
+                )
+                warlocks = [row for row in character_rows if row["Clase"] == "Hechicero"]
+                if warlocks:
+                    st.success(f"Encontré {len(warlocks)} Hechicero(s). El siguiente paso será leer su equipamiento.")
+                    st.session_state["warlock_character_ids"] = [row["character_id"] for row in warlocks]
+                else:
+                    st.warning("No aparece ningún Hechicero en los personajes devueltos por Bungie.")
+            elif "destiny_characters" in st.session_state:
+                st.warning("Bungie no devolvió personajes para este perfil.")
 
     st.divider()
     st.subheader("Estado del proyecto")
