@@ -11,7 +11,7 @@ Aplicación Streamlit para analizar el equipamiento de Destiny 2 y preparar buil
 - Despliegue: Streamlit Community Cloud.
 
 ## Estado actual
-**Fase 1 — conexión OAuth inicial implementada.**
+**Fase 2 — conexión OAuth y consulta consolidada del arsenal implementadas.**
 
 La aplicación:
 - Lee API Key, OAuth Client ID y OAuth Client Secret desde Streamlit Secrets.
@@ -21,6 +21,8 @@ La aplicación:
 - Renueva el access token mientras la sesión activa de Streamlit siga disponible.
 - Consulta perfiles vinculados y detecta una membresía PlayStation.
 - No imprime ni guarda credenciales o tokens en GitHub.
+- Consulta los tres personajes, sus objetos equipados y los inventarios no equipados.
+- Consulta la Bóveda de la cuenta (ProfileInventories).
 - No ejecuta operaciones para mover o equipar objetos.
 
 ## Secretos requeridos en Streamlit
@@ -41,7 +43,8 @@ Mantener habilitado ReadDestinyInventoryAndVault y deshabilitado MoveEquipDestin
 
 ## Limitaciones conocidas
 - La sesión y los tokens viven en st.session_state; al perderse la sesión del navegador o reiniciarse el proceso, puede ser necesario volver a autorizar.
-- La consulta de perfiles vinculados es el primer chequeo de API. La lectura del inventario, personajes y definiciones del Manifest corresponde a la siguiente fase.
+- La consulta consolidada obtiene personajes, equipamiento, inventarios individuales y Bóveda con GetProfile y componentes 100, 102, 200, 201, 205 y componentes de instancia.
+- Los objetos se muestran inicialmente mediante hashes de Bungie; la resolución de nombres, iconos, perks y estadísticas legibles requiere integrar el Destiny Manifest.
 - El identificador de plataforma PlayStation es 2 en Bungie Platform API; las cuentas con Cross Save pueden mostrar más de una membresía.
 - La app no realiza transferencias, cambios de equipamiento ni acciones de escritura.
 
