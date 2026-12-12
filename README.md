@@ -125,3 +125,7 @@ Se puede conectar cualquier proveedor compatible con `/chat/completions` sin cam
     AI_MODEL = "modelo-elegido"
 
 El análisis solo se ejecuta al pulsar el botón. Si no se configuran esas tres claves, funciona el analista local determinista. No se incluyen claves en Git ni se muestran errores sensibles.
+
+
+## Modelo de acceso público
+Destiny 2 Build AI se proyecta como una aplicación **gratuita y pública**. Los jugadores no tendrán que crear una API key propia: usarán la integración central de la aplicación y autorizarán su propia cuenta mediante Bungie OAuth. Cada sesión debe mantener aislados los tokens y datos de su propietario. La publicación abierta queda condicionada a cumplir los requisitos de Bungie, sus cuotas y políticas vigentes.
