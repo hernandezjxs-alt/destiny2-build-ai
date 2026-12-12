@@ -383,8 +383,10 @@ def build_full_arsenal(profile_response: dict, manifest_db_path: str) -> dict:
     for character_id, character in characters_data.items():
         if not isinstance(character, dict):
             continue
-        inventory_items = _items(character_inventories.get(str(character_id)))
-        equipment_items = _items(character_equipment.get(str(character_id)))
+        inventory_component = character_inventories.get(str(character_id))
+        equipment_component = character_equipment.get(str(character_id))
+        inventory_items = _items(inventory_component)
+        equipment_items = _items(equipment_component)
         class_name = class_names.get(character.get("classType"), "Personaje")
         equipped = _extract_item_rows(equipment_items, item_components, item_defs, stat_defs, bucket_defs)
         inventory = _extract_item_rows(inventory_items, item_components, item_defs, stat_defs, bucket_defs)
@@ -394,12 +396,29 @@ def build_full_arsenal(profile_response: dict, manifest_db_path: str) -> dict:
             "equipped": equipped,
             "inventory": inventory,
             "total": len(equipped) + len(inventory),
+            "diagnostics": {
+                "equipment_component_present": equipment_component is not None,
+                "inventory_component_present": inventory_component is not None,
+                "equipment_items_received": len(equipment_items),
+                "inventory_items_received": len(inventory_items),
+            },
             "subclass": next((r for r in equipped if "subclass" in str(r.get("Tipo", "")).casefold() or "subclass" in str(r.get("Ranura", "")).casefold()), None),
         }
 
     vault_items = _items(profile_response.get("profileInventory"))
     result["vault"] = _extract_item_rows(vault_items, item_components, item_defs, stat_defs, bucket_defs)
     result["vault_total"] = len(result["vault"])
+    result["diagnostics"] = {
+        "vault_items_received": len(vault_items),
+        "characters_with_equipment": sum(
+            1 for data in result["characters"].values()
+            if data["diagnostics"]["equipment_items_received"] > 0
+        ),
+        "characters_with_inventory": sum(
+            1 for data in result["characters"].values()
+            if data["diagnostics"]["inventory_items_received"] > 0
+        ),
+    }
     result["total_items"] = result["vault_total"] + sum(c["total"] for c in result["characters"].values())
     result["manifest_version"] = "loaded"
     return result
