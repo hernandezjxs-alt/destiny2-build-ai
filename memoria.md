@@ -119,3 +119,5 @@ No registrar valores de secretos, access tokens o refresh tokens en memoria, bit
 - Añadidas pruebas unitarias y workflow GitHub Actions para compilación y test.
 - El analista actual es explicable y determinista, no un LLM conectado. Para incorporar un proveedor de IA se requiere definir credenciales seguras, proveedor, presupuesto y política de privacidad; nunca se deben guardar secretos en Git.
 - La simulación exacta de DPS, mods de armadura, cooldowns del sandbox, aspectos/fragmentos y rotaciones por encuentro siguen siendo alcance pendiente. No se afirma que la build sea matemáticamente óptima.
+
+- Diagnóstico seguro por personaje: presencia de componentes Bungie y conteos recibidos de equipamiento/inventario para distinguir respuesta vacía de fallo de parseo.
