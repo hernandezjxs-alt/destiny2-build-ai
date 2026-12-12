@@ -1,6 +1,6 @@
 import unittest
 
-from build_optimizer import power_analysis, recommend_loadouts, score_weapon
+from build_optimizer import power_analysis, recommend_armor_set, recommend_loadouts, score_weapon
 
 BUCKETS = [
     3448274439, 3551918588, 14239492, 20886954,
@@ -57,6 +57,36 @@ class BuildOptimizerTests(unittest.TestCase):
         burst, _ = score_weapon(weapon, "burst")
         sustained, _ = score_weapon(weapon, "sustained")
         self.assertGreater(burst, sustained)
+
+    def test_armor_optimizer_selects_five_slots_and_reports_tiers(self):
+        armor_buckets = [3448274439, 3551918588, 14239492, 20886954, 1585787867]
+        armor = [
+            {
+                "_bucket_hash": bucket,
+                "_class_type": 3,
+                "Instancia": f"armor-{bucket}",
+                "Nombre": f"Armor {bucket}",
+                "Tipo": "Armadura",
+                "Ranura": "Armadura",
+                "Estadísticas": "Resiliencia: 20 | Disciplina: 10",
+            }
+            for bucket in armor_buckets
+        ]
+        arsenal = {
+            "characters": {
+                "char": {
+                    "class_name": "Titán",
+                    "equipped": armor,
+                    "inventory": [],
+                }
+            },
+            "vault": [],
+        }
+        result = recommend_armor_set(arsenal, "char", ["Resiliencia"])
+        self.assertTrue(result["available"])
+        self.assertEqual(len(result["pieces"]), 5)
+        self.assertEqual(result["totals"]["Resiliencia"], 100)
+        self.assertEqual(result["tiers"]["Resiliencia"], 10)
 
     def test_loadout_requires_all_three_ammo_slots(self):
         arsenal = {
