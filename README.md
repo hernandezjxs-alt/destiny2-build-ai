@@ -97,3 +97,20 @@ Para pruebas locales, crea .streamlit/secrets.toml con las tres entradas indicad
 - Motor estadístico Python para identificar mejoras de Poder por ranura y estimar progreso con el equipo disponible.
 - Optimizador PvE que evalúe armas, perks, subclase, aspectos, fragmentos, armadura, mods y rotaciones según encuentro y ventana de daño.
 - Analista IA que explique las recomendaciones, limitaciones y configuración propuesta. No se equipará ni moverá equipo sin aprobación.
+
+
+## Motor de análisis y optimización (fase actual)
+
+El módulo `build_optimizer.py` añade:
+- Estimación del Poder de equipo usando la mejor pieza disponible por cada una de las ocho ranuras reconocidas. El cálculo excluye el bonus del artefacto y solo se presenta si hay datos para las ocho ranuras.
+- Comparación de equipo equipado contra inventario personal y Bóveda, con filtro de clase que conserva las piezas de clase desconocida en lugar de descartarlas.
+- Ranking de combinaciones de armas principal, especial y pesada según el perfil elegido: daño explosivo, daño sostenido o precisión.
+- Optimización de cinco piezas de armadura según estadísticas prioritarias configurables y reporte de tiers base.
+- Analista determinista en español que explica las recomendaciones y sus límites.
+
+**Importante:** las puntuaciones de armas no son DPS medido ni simulación del sandbox. El optimizador de armadura trabaja con estadísticas base que Bungie entrega; no calcula mods, coste de energía, cooldowns efectivos ni sinergias completas de subclase. No existe todavía integración con un LLM externo ni acciones de equipar/transferir.
+
+## Pruebas automáticas
+- `tests/test_build_optimizer.py` valida cálculo de Poder, datos incompletos, perfil de encuentro, composición de armas y optimización de armadura.
+- GitHub Actions ejecuta compilación Python y pruebas unitarias en cada push a `main` y en pull requests.
+- Las pruebas unitarias usan datos sintéticos; no sustituyen la validación con una cuenta real de Bungie.
