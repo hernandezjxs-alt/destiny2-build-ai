@@ -172,3 +172,6 @@ El usuario pidió poder cambiar de personaje y ejecutar el mismo análisis, adem
 
 ### Diagnóstico seguro de inventario
 - Se añadieron conteos por personaje de componentes recibidos de equipamiento e inventario. La interfaz los muestra cuando una sección está vacía, sin mostrar IDs de instancia, tokens ni credenciales.
+
+### Resultado de CI
+- GitHub Actions, ejecución #9: `success`. Se completaron instalación de dependencias, compilación de `app.py`, `destiny_engine.py`, `build_optimizer.py` y ejecución de las pruebas unitarias. Esto valida el código y las funciones analíticas con fixtures; no equivale a probar la cuenta real de Bungie ni la interfaz desplegada.
