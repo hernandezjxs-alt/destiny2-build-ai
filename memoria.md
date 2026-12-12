@@ -140,3 +140,13 @@ No registrar valores de secretos, access tokens o refresh tokens en memoria, bit
 - Cada jugador autorizará individualmente su cuenta mediante OAuth; los tokens serán propios de su sesión y nunca se compartirán entre usuarios.
 - El usuario solo podrá consultar sus propios personajes, inventario y Bóveda. No se ofrecerán funciones de pago ni premium en el alcance elegido.
 - Antes de anunciar disponibilidad pública, verificar con Bungie los requisitos para distribución/uso público, cuotas, OAuth y tratamiento de datos. No se presume que el registro actual ya tenga aprobación para uso público a escala.
+
+
+## Seguridad multiusuario — implementación parcial
+- OAuth state firmado HMAC y ligado al st.session_state de la sesión iniciadora; TTL de 10 minutos y consumo de un solo uso.
+- La verificación compara el callback con el state guardado en la sesión, además de validar firma y antigüedad.
+- Al desconectar se limpian token, state, perfiles, personajes, referencia de perfil y arsenal para evitar residuos al cambiar de cuenta en el mismo navegador.
+- Se evita mostrar el Bungie membership ID en la interfaz.
+- Las llamadas API incorporan User-Agent identificable.
+- Los tokens permanecen en st.session_state aislado por sesión; no hay persistencia entre reinicios ni almacenamiento central de credenciales. Esto es intencional para la fase actual, pero las sesiones pueden perderse al reiniciar Streamlit.
+- Pendiente: prueba simultánea de dos cuentas reales, validación del despliegue, revisión de rate limits y confirmación del estado Public/Private de la aplicación Bungie en su portal. No declarar producción multiusuario lista hasta completar estas verificaciones.
