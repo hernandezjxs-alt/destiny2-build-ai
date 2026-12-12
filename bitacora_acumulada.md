@@ -220,3 +220,5 @@ El usuario pidió poder cambiar de personaje y ejecutar el mismo análisis, adem
 - Commit README: `595175887116a4045c0fdf4d60ac3513b2bc8f2e`.
 - Commit memoria: `199b223cbaa9c08a61aee0d87e35927bc2262f0e`.
 - Pendiente crítico: probar OAuth en el despliegue real y aplicar allowlist con el Bungie membership ID del propietario antes de considerar que el acceso está limitado a una sola cuenta.
+
+- GitHub Actions ejecución #34 sobre el commit OAuth `196fd4a`: `success` (compilación y pruebas automáticas). Esto no sustituye la prueba manual del redirect real en Streamlit Cloud.
