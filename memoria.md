@@ -121,3 +121,6 @@ No registrar valores de secretos, access tokens o refresh tokens en memoria, bit
 - La simulación exacta de DPS, mods de armadura, cooldowns del sandbox, aspectos/fragmentos y rotaciones por encuentro siguen siendo alcance pendiente. No se afirma que la build sea matemáticamente óptima.
 
 - Diagnóstico seguro por personaje: presencia de componentes Bungie y conteos recibidos de equipamiento/inventario para distinguir respuesta vacía de fallo de parseo.
+
+### Validación automatizada
+- GitHub Actions, ejecución #9: completada con resultado `success` después de integrar optimización de armadura y diagnósticos de inventario. Pasaron compilación de módulos Python y pruebas unitarias. La validación de integración con Bungie/Streamlit real sigue pendiente.
