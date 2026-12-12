@@ -124,3 +124,8 @@ No registrar valores de secretos, access tokens o refresh tokens en memoria, bit
 
 ### Validación automatizada
 - GitHub Actions, ejecución #9: completada con resultado `success` después de integrar optimización de armadura y diagnósticos de inventario. Pasaron compilación de módulos Python y pruebas unitarias. La validación de integración con Bungie/Streamlit real sigue pendiente.
+
+### Integración opcional de IA generativa
+- `ai_analyst.py` admite cualquier API compatible con OpenAI Chat Completions mediante `AI_API_KEY`, `AI_BASE_URL` y `AI_MODEL` en Streamlit Secrets.
+- La llamada es manual bajo demanda, nunca automática en cada rerun; sin configuración se mantiene el analista local.
+- La clave no se registra ni se expone. La integración no está activada ni probada con un proveedor real mientras el usuario no configure esas credenciales.
