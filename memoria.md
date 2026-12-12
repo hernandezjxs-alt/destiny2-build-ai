@@ -86,3 +86,10 @@ No registrar valores de secretos, access tokens o refresh tokens en memoria, bit
 - Tema oscuro permanente en Streamlit mediante `.streamlit/config.toml`.
 - Fondo #0B1020, superficies #151D32, texto claro y acento azul #4F8CFF.
 - La aplicación debe conservar el tema oscuro en todas sus pantallas.
+
+
+## Selección correcta de perfil PlayStation / Cross Save
+- La aplicación prioriza el perfil marcado por Bungie como Cross Save principal cuando ese perfil incluye PlayStation en `applicableMembershipTypes`.
+- Se excluyen perfiles marcados como sobrescritos (`isOverridden`) para evitar leer un perfil antiguo o vacío.
+- Se añadió diagnóstico técnico seguro al fallo de lectura del arsenal (sin mostrar tokens ni credenciales).
+- La extracción de hashes del Manifest tolera componentes ausentes o vacíos.
