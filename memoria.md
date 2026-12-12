@@ -72,3 +72,11 @@ No registrar valores de secretos, access tokens o refresh tokens en memoria, bit
 - No habilitar operaciones de escritura al inicio.
 - No asumir que el mayor DPS es universal: evaluar encuentro, ventana de daño, distancia, buffs, debuffs y disponibilidad de munición.
 - No afirmar que una build es óptima sin explicar supuestos y contexto del encuentro.
+
+
+### Optimización multi-personaje y nivel de Luz
+- Selector para aplicar el análisis al personaje elegido entre los personajes devueltos por Bungie.
+- Comparador por ranura de piezas equipadas frente a piezas de mayor poder del inventario personal y Bóveda.
+- Filtro de clase para evitar recomendar armadura de otra clase cuando el Manifest expone el dato.
+- Ranking de armas DPS contextualizado al personaje seleccionado, manteniendo acceso a armas de Bóveda.
+- La aplicación recomienda; no transfiere ni equipa automáticamente.
