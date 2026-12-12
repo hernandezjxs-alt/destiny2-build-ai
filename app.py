@@ -224,31 +224,87 @@ def load_character_equipment(
     )
 
 
-def format_equipment_rows(equipment_response: dict) -> list[dict]:
-    component = equipment_response.get("equipment") or {}
+def load_full_arsenal(
+    config: dict, access_token: str, membership_type: int, membership_id: str
+) -> dict:
+    """Consulta en una sola llamada personajes, inventarios, equipamiento y Bóveda."""
+    path = f"/Destiny2/{membership_type}/Profile/{membership_id}/"
+    return bungie_get(
+        config,
+        access_token,
+        path,
+        {"components": "100,102,200,201,205,300,302,304,305,310"},
+    )
+
+
+def _items_from_component(component: dict) -> list[dict]:
+    if not isinstance(component, dict):
+        return []
     data = component.get("data") or {}
-    # Bungie entrega CharacterEquipmentComponent.data como un objeto
-    # que contiene la lista "items", no como una lista directamente.
     if isinstance(data, dict):
         items = data.get("items") or []
     elif isinstance(data, list):
         items = data
     else:
         items = []
+    return [item for item in items if isinstance(item, dict)]
 
+
+def format_inventory_rows(items: list[dict], item_components: dict | None = None) -> list[dict]:
+    item_components = item_components or {}
     rows = []
     for item in items:
         if not isinstance(item, dict):
             continue
+        instance_id = str(item.get("itemInstanceId") or "")
+        details = item_components.get(instance_id) or {}
+        stats = details.get("stats") or {}
         primary_stat = item.get("primaryStat") or {}
+        power = primary_stat.get("value") if isinstance(primary_stat, dict) else None
+        if power is None:
+            power = (details.get("instances") or {}).get("primaryStat", {}).get("value")
         rows.append({
             "Objeto hash": item.get("itemHash"),
-            "Tipo de ranura": item.get("bucketHash"),
+            "Ranura": item.get("bucketHash"),
+            "Poder": power,
             "Equipado": bool(item.get("isEquipped")),
-            "Poder": primary_stat.get("value") if isinstance(primary_stat, dict) else None,
-            "Instancia": item.get("itemInstanceId"),
+            "Instancia": instance_id or "—",
+            "Cantidad": item.get("quantity", 1),
+            "Estado": "Disponible",
         })
     return rows
+
+
+def build_full_arsenal(profile_response: dict) -> dict:
+    item_components = profile_response.get("itemComponents") or {}
+    characters = (profile_response.get("characters") or {}).get("data") or {}
+    character_inventories = profile_response.get("characterInventories") or {}
+    character_equipment = profile_response.get("characterEquipment") or {}
+    class_names = {0: "Titán", 1: "Cazador", 2: "Hechicero"}
+    result = {"characters": {}, "vault": []}
+
+    for character_id, character in characters.items():
+        inventory_component = character_inventories.get(str(character_id)) or {}
+        equipment_component = character_equipment.get(str(character_id)) or {}
+        inventory_items = _items_from_component(inventory_component)
+        equipment_items = _items_from_component(equipment_component)
+        all_items = equipment_items + inventory_items
+        result["characters"][str(character_id)] = {
+            "class_name": class_names.get(character.get("classType"), "Personaje"),
+            "light": character.get("light", "—"),
+            "equipped": format_inventory_rows(equipment_items, item_components),
+            "inventory": format_inventory_rows(inventory_items, item_components),
+            "total": len(all_items),
+        }
+
+    vault_component = profile_response.get("profileInventory") or {}
+    vault_items = _items_from_component(vault_component)
+    result["vault"] = format_inventory_rows(vault_items, item_components)
+    result["vault_total"] = len(vault_items)
+    result["total_items"] = sum(
+        character["total"] for character in result["characters"].values()
+    ) + len(vault_items)
+    return result
 
 
 def process_oauth_callback(config: dict):
@@ -459,36 +515,73 @@ def main():
                 )
                 st.success(f"Encontré {len(character_rows)} personaje(s) en tu cuenta.")
                 profile_ref = st.session_state.get("destiny_character_profile", {})
-                for index, character in enumerate(character_rows, start=1):
-                    character_id = character["character_id"]
-                    st.markdown(
-                        f"#### {character['Clase']} · Personaje {index} "
-                        f"(Luz {character['Luz']})"
-                    )
-                    if st.button(
-                        f"Consultar equipamiento — {character['Clase']} {index}",
-                        key=f"load_gear_{character_id}",
-                        use_container_width=True,
-                    ):
-                        try:
-                            with st.spinner(f"Consultando equipamiento de {character['Clase']}..."):
-                                gear = load_character_equipment(
-                                    config, access_token,
-                                    int(profile_ref["membership_type"]),
-                                    str(profile_ref["membership_id"]),
-                                    character_id,
-                                )
-                            st.session_state[f"gear_{character_id}"] = format_equipment_rows(gear)
-                        except requests.RequestException:
-                            st.error(
-                                "No se pudo consultar el equipamiento. Verifica los permisos "
-                                "de inventario y la privacidad del perfil en Bungie."
+                profile_ref = st.session_state.get("destiny_character_profile", {})
+                if st.button(
+                    "Consultar arsenal completo (3 personajes + Bóveda)",
+                    key="load_full_arsenal",
+                    type="primary",
+                    use_container_width=True,
+                ):
+                    try:
+                        with st.spinner("Consultando personajes, inventarios y Bóveda en Bungie..."):
+                            full_data = load_full_arsenal(
+                                config, access_token,
+                                int(profile_ref["membership_type"]),
+                                str(profile_ref["membership_id"]),
                             )
-                        except (KeyError, ValueError, TypeError):
-                            st.error("No se pudo identificar el personaje para consultar su equipamiento.")
-                    gear_rows = st.session_state.get(f"gear_{character_id}", [])
-                    if gear_rows:
-                        st.dataframe(gear_rows, use_container_width=True, hide_index=True)
+                        st.session_state["full_arsenal"] = build_full_arsenal(full_data)
+                        st.success("Arsenal actualizado desde Bungie.")
+                    except requests.RequestException:
+                        st.error(
+                            "No se pudo consultar el arsenal. Comprueba que el permiso "
+                            "ReadDestinyInventoryAndVault esté habilitado y que la privacidad "
+                            "del inventario permita la consulta."
+                        )
+                    except (KeyError, ValueError, TypeError, AttributeError):
+                        st.error("Bungie devolvió datos con un formato que no pudimos procesar.")
+
+                arsenal = st.session_state.get("full_arsenal")
+                if arsenal:
+                    m1, m2, m3 = st.columns(3)
+                    m1.metric("Personajes", len(arsenal["characters"]))
+                    m2.metric("Objetos en Bóveda", arsenal["vault_total"])
+                    m3.metric("Objetos totales", arsenal["total_items"])
+                    for character_id, character_data in arsenal["characters"].items():
+                        with st.expander(
+                            f"{character_data['class_name']} · Luz {character_data['light']} "
+                            f"· {character_data['total']} objetos",
+                            expanded=character_data["class_name"] == "Hechicero",
+                        ):
+                            st.markdown("**Equipamiento actual**")
+                            if character_data["equipped"]:
+                                st.dataframe(
+                                    character_data["equipped"],
+                                    use_container_width=True,
+                                    hide_index=True,
+                                )
+                            else:
+                                st.info("Bungie no devolvió objetos equipados para este personaje.")
+                            st.markdown("**Inventario del personaje**")
+                            if character_data["inventory"]:
+                                st.dataframe(
+                                    character_data["inventory"],
+                                    use_container_width=True,
+                                    hide_index=True,
+                                )
+                            else:
+                                st.info("No hay objetos no equipados disponibles para mostrar.")
+                    with st.expander(
+                        f"Bóveda · {arsenal['vault_total']} objetos",
+                        expanded=True,
+                    ):
+                        if arsenal["vault"]:
+                            st.dataframe(
+                                arsenal["vault"],
+                                use_container_width=True,
+                                hide_index=True,
+                            )
+                        else:
+                            st.info("La Bóveda no devolvió objetos.")
             elif "destiny_characters" in st.session_state:
                 st.warning("Bungie no devolvió personajes para este perfil.")
 
