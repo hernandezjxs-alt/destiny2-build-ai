@@ -106,3 +106,16 @@ No registrar valores de secretos, access tokens o refresh tokens en memoria, bit
 - El parser ahora desenvuelve esa estructura antes de buscar los objetos por personaje y admite tanto el formato de componente individual como el objeto interno con `items`.
 - La lectura de la Bóveda (`profileInventory.data.items`) se mantiene compatible.
 - Pendiente: comprobar el resultado desplegado con la cuenta real y validar conteos de equipamiento/inventario para los tres personajes.
+
+
+## Motor de análisis ampliado — 2026-12-11
+- Nuevo módulo `build_optimizer.py`, independiente de Streamlit y con funciones puras para análisis reproducible.
+- Estimación de Poder de equipo: mejor pieza propia por ocho ranuras; exige cobertura completa y excluye bonus de artefacto.
+- Combinaciones de armas principal/especial/pesada ponderadas según perfil de encuentro (burst, sostenido o precisión).
+- Set de armadura de cinco ranuras optimizado por estadísticas prioritarias seleccionadas por el usuario; reporta totales y tiers base.
+- Analista determinista en español, basado solo en datos recuperados y con advertencias sobre las limitaciones.
+- UI integrada en Streamlit para seleccionar encuentro, ver Poder, builds, set de armadura y explicación.
+- Se corrigió el valor por defecto de classType desconocido: ahora se conserva como desconocido para no excluir erróneamente objetos de Bóveda.
+- Añadidas pruebas unitarias y workflow GitHub Actions para compilación y test.
+- El analista actual es explicable y determinista, no un LLM conectado. Para incorporar un proveedor de IA se requiere definir credenciales seguras, proveedor, presupuesto y política de privacidad; nunca se deben guardar secretos en Git.
+- La simulación exacta de DPS, mods de armadura, cooldowns del sandbox, aspectos/fragmentos y rotaciones por encuentro siguen siendo alcance pendiente. No se afirma que la build sea matemáticamente óptima.
