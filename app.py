@@ -23,7 +23,10 @@ from build_optimizer import (
     analyst_summary,
     power_analysis,
     recommend_loadouts,
+    recommend_armor_set,
 )
+
+from ai_analyst import generate_ai_analysis
 
 APP_URL = "https://destiny2-build-ai-6dwoz7gekw4tacyjyhufde.streamlit.app/"
 BUNGIE_AUTHORIZE_URL = "https://www.bungie.net/en/oauth/authorize"
@@ -659,6 +662,36 @@ def main():
                         )
                     else:
                         st.info("No se encontraron armas especiales o pesadas con datos para evaluar.")
+
+                    with st.expander("Analista IA generativa (opcional)", expanded=False):
+                        st.caption(
+                            "Compatible con proveedores que expongan la API OpenAI Chat Completions. "
+                            "Solo se ejecuta cuando solicitas el análisis; si no hay credenciales, "
+                            "la aplicación conserva el analista local."
+                        )
+                        ai_key = f"{selected_character_id}:{encounter_key}"
+                        if st.button("Generar análisis con IA", key="run_ai_analyst"):
+                            ai_context = {
+                                "personaje": {
+                                    "clase": selected_character["class_name"],
+                                    "luz": selected_character["light"],
+                                },
+                                "perfil_encuentro": ENCOUNTER_LABELS[encounter_key],
+                                "poder": power_report,
+                                "builds_armas": builds,
+                                "set_armadura": armor_build,
+                                "mejoras_poder": power_upgrades,
+                                "armas_candidatas": character_recommendations[:10],
+                            }
+                            with st.spinner("Analizando datos del personaje..."):
+                                ai_text, ai_status = generate_ai_analysis(ai_context)
+                            st.session_state["ai_analysis_key"] = ai_key
+                            st.session_state["ai_analysis_text"] = ai_text
+                            st.session_state["ai_analysis_status"] = ai_status
+                        if st.session_state.get("ai_analysis_key") == ai_key:
+                            st.caption(st.session_state.get("ai_analysis_status", ""))
+                            if st.session_state.get("ai_analysis_text"):
+                                st.markdown(st.session_state["ai_analysis_text"])
 
                     for character_id, character_data in arsenal["characters"].items():
                         with st.expander(
