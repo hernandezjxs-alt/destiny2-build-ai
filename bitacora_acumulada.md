@@ -175,3 +175,8 @@ El usuario pidió poder cambiar de personaje y ejecutar el mismo análisis, adem
 
 ### Resultado de CI
 - GitHub Actions, ejecución #9: `success`. Se completaron instalación de dependencias, compilación de `app.py`, `destiny_engine.py`, `build_optimizer.py` y ejecución de las pruebas unitarias. Esto valida el código y las funciones analíticas con fixtures; no equivale a probar la cuenta real de Bungie ni la interfaz desplegada.
+
+## 2026-12-11 — Analista generativo opcional
+- Se añadió un adaptador configurable para proveedores compatibles con OpenAI Chat Completions. Requiere `AI_API_KEY`, `AI_BASE_URL` y `AI_MODEL` en Streamlit Secrets.
+- La solicitud es manual y bajo demanda; si no hay credenciales, se conserva el analista local. No se expone la clave ni el detalle de errores de red.
+- No se afirma que exista un proveedor conectado: falta configurar y validar credenciales reales.
