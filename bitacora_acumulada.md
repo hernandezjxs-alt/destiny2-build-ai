@@ -91,3 +91,24 @@ Se amplió la consulta del arsenal para que la app muestre información útil y 
 - La primera descarga del Manifest puede tardar por el tamaño de la base SQLite; luego queda cacheada mientras viva el proceso de Streamlit.
 - La clasificación de perks y el ranking requieren validación visual con el inventario real.
 - El cálculo de DPS completo por encuentro, rotación, buffs/debuffs y sandbox vigente queda como siguiente iteración técnica; no debe presentarse el ranking heurístico como DPS matemáticamente exacto.
+
+
+## 2026-12-11 — Análisis por personaje y mejoras de nivel de Luz
+
+### Solicitud
+El usuario pidió poder cambiar de personaje y ejecutar el mismo análisis, además de identificar cómo aumentar el nivel de Luz usando los objetos que ya posee y que la aplicación configure el análisis automáticamente.
+
+### Cambios publicados
+- Añadido selector de personaje (Titán, Cazador, Hechicero) basado en los personajes reales devueltos por Bungie.
+- El panel de análisis se actualiza según el personaje seleccionado.
+- Añadido comparador de poder por ranura: contrasta lo equipado con objetos del inventario personal y la Bóveda.
+- Se filtran objetos de Bóveda por clase cuando la definición del Manifest informa classType.
+- Las recomendaciones muestran objeto actual, objeto alternativo, poder, ganancia, ubicación y ventajas.
+- El ranking de armas especiales/pesadas se calcula para el personaje seleccionado e incluye el arsenal de la Bóveda.
+- No se realizan transferencias ni cambios de equipamiento.
+
+### Validación y límites
+- Cambios publicados en GitHub, pendientes de verificación con datos reales de la cuenta en Streamlit Cloud.
+- La comparación depende de que Bungie entregue primaryStat por objeto y de que el perfil permita leer inventario y Bóveda.
+- El comparador indica mejoras por ranura; el cálculo final del Poder total puede estar sujeto a reglas, límites y sistemas de progresión vigentes dentro del juego.
+- La configuración automática actual selecciona el personaje y calcula recomendaciones; no ejecuta acciones dentro del juego.
