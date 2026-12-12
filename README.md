@@ -116,3 +116,12 @@ El módulo `build_optimizer.py` añade:
 - Las pruebas unitarias usan datos sintéticos; no sustituyen la validación con una cuenta real de Bungie.
 
 - Cuando un personaje aparece vacío, la interfaz muestra si Bungie entregó el componente y cuántos objetos recibió, sin exponer IDs de instancia ni credenciales.
+
+## Analista generativo opcional
+Se puede conectar cualquier proveedor compatible con `/chat/completions` sin cambiar código. Añade en Streamlit Secrets:
+
+    AI_API_KEY = "..."
+    AI_BASE_URL = "https://api-proveedor/v1"
+    AI_MODEL = "modelo-elegido"
+
+El análisis solo se ejecuta al pulsar el botón. Si no se configuran esas tres claves, funciona el analista local determinista. No se incluyen claves en Git ni se muestran errores sensibles.
