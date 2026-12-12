@@ -183,3 +183,10 @@ El usuario pidió poder cambiar de personaje y ejecutar el mismo análisis, adem
 
 ### Validación del analista generativo
 - GitHub Actions ejecución #17: `success`. Pasaron instalación de dependencias, compilación de `app.py`, `destiny_engine.py`, `build_optimizer.py`, `ai_analyst.py` y pruebas unitarias. No valida una llamada real a un proveedor generativo porque no se han configurado sus credenciales.
+
+
+## 2026-12-11 — Decisión de producto
+- El propietario eligió la opción A: Destiny 2 Build AI será una aplicación pública y gratuita.
+- Diseño objetivo: una integración central de Bungie; cada jugador entra mediante OAuth y consulta solo su propia cuenta, sin crear API keys individuales.
+- No se incorporan planes premium ni cobros.
+- Pendiente previo a apertura pública: confirmar requisitos de Bungie para uso público, cuotas, distribución y autorización OAuth; implementar y probar aislamiento de sesiones y credenciales con múltiples usuarios.
