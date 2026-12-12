@@ -1,30 +1,57 @@
 # Destiny 2 Build AI
 
-Optimizador de builds de Destiny 2 centrado inicialmente en Hechicero y máximo DPS contra jefes PvE.
+Aplicación Streamlit para analizar el equipamiento de Destiny 2 y preparar builds de Hechicero enfocadas en maximizar el DPS contra jefes PvE.
 
-## Estado
+## Configuración del proyecto
+- Plataforma principal: PlayStation.
+- Clase inicial: Hechicero.
+- Objetivo: máximo DPS contra jefes PvE.
+- Autonomía: recomendaciones automáticas; equipar o mover objetos requiere aprobación explícita.
+- Integración: Bungie OAuth y Bungie Platform API.
+- Despliegue: Streamlit Community Cloud.
 
-Fase 0 — base del proyecto. OAuth de Bungie todavía no configurado; no introducir credenciales hasta desplegar y verificar el callback.
+## Estado actual
+**Fase 1 — conexión OAuth inicial implementada.**
 
-## Principios
-- OAuth oficial de Bungie; nunca solicitar contraseña de PlayStation.
-- Tokens y secretos únicamente en Streamlit Secrets o un gestor de secretos.
-- Solo lectura por defecto.
-- Cualquier operación para equipar objetos requiere aprobación explícita.
-- El DPS se estimará con datos de armas, perks, buffs, debuffs, duración de fase y supuestos documentados; no se presentará como medición exacta cuando falten datos.
+La aplicación:
+- Lee API Key, OAuth Client ID y OAuth Client Secret desde Streamlit Secrets.
+- Genera una URL de autorización oficial de Bungie.
+- Firma y valida el parámetro state para proteger el callback OAuth.
+- Intercambia el código de autorización por tokens usando Authorization Code para cliente Confidential.
+- Renueva el access token mientras la sesión activa de Streamlit siga disponible.
+- Consulta perfiles vinculados y detecta una membresía PlayStation.
+- No imprime ni guarda credenciales o tokens en GitHub.
+- No ejecuta operaciones para mover o equipar objetos.
 
-## Desarrollo
+## Secretos requeridos en Streamlit
+En Manage app → Settings → Secrets deben existir estas entradas:
 
-```bash
-pip install -r requirements.txt
-streamlit run app.py
-```
+    BUNGIE_API_KEY = "..."
+    BUNGIE_CLIENT_ID = "..."
+    BUNGIE_CLIENT_SECRET = "..."
 
-## Configuración pendiente
-1. Registrar aplicación en Bungie Developer Portal.
-2. Desplegar en Streamlit Community Cloud y confirmar el subdominio asignado.
-3. Registrar el Redirect URI exacto en Bungie.
-4. Añadir secretos mediante Streamlit Secrets; nunca subirlos al repositorio.
+No compartir estos valores por chat ni subirlos al repositorio. El archivo local .streamlit/secrets.toml está excluido por .gitignore.
 
-## Seguridad
-No subir API keys, client secrets, access tokens ni refresh tokens a Git.
+## Configuración Bungie
+La aplicación Bungie debe ser de tipo Confidential y tener registrado exactamente este Redirect URL:
+
+    https://destiny2-build-ai-6dwoz7gekw4tacyjyhufde.streamlit.app/
+
+Mantener habilitado ReadDestinyInventoryAndVault y deshabilitado MoveEquipDestinyItems. Bungie configura los scopes en el portal y su documentación indica que no se debe enviar el parámetro scope en la petición OAuth.
+
+## Limitaciones conocidas
+- La sesión y los tokens viven en st.session_state; al perderse la sesión del navegador o reiniciarse el proceso, puede ser necesario volver a autorizar.
+- La consulta de perfiles vinculados es el primer chequeo de API. La lectura del inventario, personajes y definiciones del Manifest corresponde a la siguiente fase.
+- El identificador de plataforma PlayStation es 2 en Bungie Platform API; las cuentas con Cross Save pueden mostrar más de una membresía.
+- La app no realiza transferencias, cambios de equipamiento ni acciones de escritura.
+
+## Ejecutar localmente
+
+    pip install -r requirements.txt
+    streamlit run app.py
+
+Para pruebas locales, crea .streamlit/secrets.toml con las tres entradas indicadas. Nunca lo subas a Git.
+
+## Documentación
+- memoria.md: decisiones, arquitectura, requisitos y estado actual.
+- bitacora_acumulada.md: historial cronológico de avances y pendientes.
