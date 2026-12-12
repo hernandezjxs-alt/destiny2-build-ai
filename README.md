@@ -87,3 +87,13 @@ Para pruebas locales, crea .streamlit/secrets.toml con las tres entradas indicad
 
 ## Robustez del parser
 - El motor tolera componentes Bungie con valores escalares y objetos incompletos al procesar estadísticas, Poder, sockets y perks.
+
+
+## Corrección de inventarios por personaje
+- Corregida la lectura de `characterInventories.data` y `characterEquipment.data`, que Bungie devuelve indexados por ID de personaje.
+- La consulta de Bóveda se mantiene intacta. Pendiente validar la visualización real en Streamlit Cloud.
+
+## Próxima evolución: motor de optimización
+- Motor estadístico Python para identificar mejoras de Poder por ranura y estimar progreso con el equipo disponible.
+- Optimizador PvE que evalúe armas, perks, subclase, aspectos, fragmentos, armadura, mods y rotaciones según encuentro y ventana de daño.
+- Analista IA que explique las recomendaciones, limitaciones y configuración propuesta. No se equipará ni moverá equipo sin aprobación.
