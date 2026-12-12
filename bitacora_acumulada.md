@@ -125,3 +125,10 @@ El usuario pidió poder cambiar de personaje y ejecutar el mismo análisis, adem
 - Se robusteció la lectura de componentes de inventario ausentes/vacíos.
 - El error del arsenal ahora muestra tipo y mensaje técnico acotado, sin exponer tokens ni encabezados de autorización.
 - Pendiente: validar con la cuenta real que los tres personajes y sus objetos aparecen con la membresía principal correcta; revisar la Luz 10 del Cazador contra la respuesta real de Bungie.
+
+
+## 2026-12-12 — Corrección de AttributeError en el arsenal
+- El usuario reportó: `AttributeError: 'int' object has no attribute 'get'` al procesar el arsenal.
+- Causa probable localizada en el motor: algunas estadísticas de Bungie llegan como valores numéricos directos, pero el parser asumía que siempre eran objetos con clave `value`.
+- Se añadieron normalizadores de objetos y lectura tolerante de estadísticas/Poder; se validan sockets, perks y componentes antes de leer propiedades.
+- Pendiente: comprobar el despliegue y que el arsenal de la cuenta real se procese correctamente.
