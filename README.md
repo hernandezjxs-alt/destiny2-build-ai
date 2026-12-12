@@ -72,3 +72,8 @@ Para pruebas locales, crea .streamlit/secrets.toml con las tres entradas indicad
 - Muestra recomendaciones de mejora y diferencia de poder; no mueve ni equipa piezas.
 - El ranking de armas DPS también se filtra por personaje e incluye las armas de la Bóveda.
 - La subida de Luz depende de las reglas vigentes de Destiny 2 y de los objetos que Bungie devuelva; esta función identifica mejoras disponibles, no garantiza un aumento inmediato del nivel total ni sustituye los límites de poder del juego.
+
+
+## Apariencia
+- Tema oscuro permanente configurado desde `.streamlit/config.toml` para toda la aplicación Streamlit.
+- Paleta oscura azul; no depende de la preferencia visual del navegador.
