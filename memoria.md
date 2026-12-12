@@ -41,6 +41,10 @@ No registrar valores de secretos, access tokens o refresh tokens en memoria, bit
 
 ## Estado técnico
 ### Implementado
+- Consulta consolidada del arsenal: personajes, equipamiento, inventarios individuales y Bóveda.
+- Módulo `destiny_engine.py` para descargar/cachear el Manifest móvil en español, resolver definiciones de objetos, iconos, ranuras, estadísticas y perks.
+- Ranking heurístico inicial de armas especiales/pesadas a partir de ventajas reconocidas de DPS.
+- Resumen agregado de estadísticas de armadura equipada.
 - Consulta consolidada del arsenal mediante GetProfile: personajes, equipamiento, inventarios de cada personaje y Bóveda.
 - Normalización de objetos de inventario/equipamiento y conteos por personaje y cuenta.
 - Esqueleto Streamlit inicial.
