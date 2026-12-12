@@ -1,0 +1,69 @@
+# Memoria del proyecto — Destiny 2 Build AI
+
+## Objetivo
+Construir una aplicación Streamlit que lea el perfil y el inventario de Destiny 2 mediante la API oficial de Bungie y recomiende builds optimizadas para máximo DPS contra jefes PvE.
+
+## Configuración acordada
+- Repositorio: https://github.com/hernandezjxs-alt/destiny2-build-ai
+- Aplicación: Destiny 2 Build AI
+- Despliegue Streamlit: https://destiny2-build-ai-6dwoz7gekw4tacyjyhufde.streamlit.app/
+- Aplicación Bungie existente: JJ2-DESTINY.
+- Plataforma: PlayStation.
+- Clase objetivo: Hechicero.
+- Actividad: PvE contra jefes.
+- Autonomía: preparar recomendaciones automáticamente; equipar o mover objetos solo después de aprobación explícita del usuario.
+- Cliente OAuth: Confidential.
+- Redirect URI: https://destiny2-build-ai-6dwoz7gekw4tacyjyhufde.streamlit.app/
+
+## Arquitectura actual
+- Frontend y backend: Streamlit (app.py).
+- Integración Bungie: OAuth 2.0 Authorization Code y Bungie Platform API.
+- Configuración sensible: Streamlit Secrets.
+- Dependencias: Streamlit, Requests y python-dotenv.
+- El archivo .streamlit/secrets.toml está excluido de Git.
+
+## Secretos configurados
+La aplicación espera estas claves en Streamlit Secrets:
+- BUNGIE_API_KEY
+- BUNGIE_CLIENT_ID
+- BUNGIE_CLIENT_SECRET
+
+No registrar valores de secretos, access tokens o refresh tokens en memoria, bitácora, logs ni GitHub.
+
+## Seguridad
+- Usar el navegador externo para la autorización de Bungie; nunca solicitar credenciales de PlayStation.
+- No enviar el parámetro scope en las peticiones OAuth de Bungie; los scopes se configuran en el Developer Portal.
+- Usar state firmado y con caducidad para validar el retorno OAuth.
+- Mantener inicialmente ReadDestinyInventoryAndVault.
+- Mantener MoveEquipDestinyItems deshabilitado hasta que exista un flujo de aprobación explícita.
+- No exponer tokens en la interfaz ni en logs.
+- Antes de persistir tokens entre sesiones, implementar almacenamiento privado cifrado y aislado por usuario.
+
+## Estado técnico
+### Implementado
+- Esqueleto Streamlit inicial.
+- Lectura de los tres secretos desde st.secrets.
+- URL de autorización Bungie.
+- Validación de state.
+- Intercambio de authorization code por tokens.
+- Renovación de access token durante la sesión activa.
+- Consulta de perfiles vinculados desde el Bungie membership ID devuelto por OAuth.
+- Detección de perfil PlayStation (membership type 2).
+
+### Pendiente
+1. Probar OAuth real en el despliegue.
+2. Confirmar que Bungie devuelve la membresía PlayStation esperada.
+3. Consultar perfil Destiny 2 con componentes de personajes e inventario.
+4. Descargar y consultar el Destiny Manifest para resolver nombres, perks, estadísticas e iconos.
+5. Construir inventario normalizado y filtros de Hechicero.
+6. Motor de evaluación DPS: armas, perks, subclase, fragmentos, aspectos, mods, buffs/debuffs, rotación y duración de fase.
+7. Presentar builds recomendadas con supuestos y evidencia.
+8. Diseñar almacenamiento seguro de tokens persistentes.
+9. Implementar flujo de aprobación explícita antes de cualquier acción de equipamiento.
+10. Añadir pruebas automatizadas, manejo de rate limits y errores de API.
+
+## Decisiones
+- No solicitar ni almacenar contraseña de PlayStation.
+- No habilitar operaciones de escritura al inicio.
+- No asumir que el mayor DPS es universal: evaluar encuentro, ventana de daño, distancia, buffs, debuffs y disponibilidad de munición.
+- No afirmar que una build es óptima sin explicar supuestos y contexto del encuentro.
