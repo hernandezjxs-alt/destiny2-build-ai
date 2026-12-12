@@ -6,13 +6,10 @@ All operations in this module are read-only.
 from __future__ import annotations
 
 import json
-import os
 import sqlite3
 import tempfile
 import zipfile
-from collections import defaultdict
 from pathlib import Path
-from typing import Any
 
 import requests
 import streamlit as st
@@ -49,7 +46,7 @@ DPS_PERK_WEIGHTS = {
 
 def _manifest_db_url(manifest: dict) -> tuple[str, str]:
     paths = manifest.get("mobileWorldContentPaths") or {}
-    language = "en"
+    language = "es"
     relative = paths.get(language) or paths.get("es") or next(iter(paths.values()), None)
     if not relative:
         raise ValueError("Bungie no publicó la ruta del Manifest móvil.")
@@ -281,7 +278,7 @@ def _extract_item_rows(
             "Arquetipo": definition.get("itemSubType") or "",
             "Ranura": bucket_name,
             "Munición": {1: "Principal", 2: "Especial", 3: "Pesada"}.get(definition.get("equippingBlock", {}).get("ammoType"), "—"),
-            "Elemento": {2: "Solar", 3: "Arco", 4: "Vacío", 6: "Estasis", 7: "Solar", 8: "Prisma", 9: "Cinético"}.get(definition.get("defaultDamageType"), "—"),
+            "Elemento": {1: "Cinético", 2: "Arco", 3: "Solar", 4: "Vacío", 6: "Estasis", 7: "Filamento", 8: "Prisma"}.get(definition.get("defaultDamageType"), "—"),
             "Poder": (item.get("primaryStat") or {}).get("value"),
             "Equipado": bool(item.get("isEquipped")),
             "Ventajas": " · ".join(socket_rows),
