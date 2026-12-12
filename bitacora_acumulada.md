@@ -169,3 +169,6 @@ El usuario pidió poder cambiar de personaje y ejecutar el mismo análisis, adem
 - No se modelan todavía mods, costes de energía, cooldowns exactos, aspectos/fragmentos completos, artefacto, buffs/debuffs, rotaciones ni mecánicas concretas de cada jefe.
 - No se ejecutó todavía una prueba de integración contra la cuenta Bungie del usuario ni se confirmó el resultado del workflow CI.
 - No se realizan cambios dentro del juego. Cualquier futura transferencia/equipamiento requerirá vista previa y aprobación explícita.
+
+### Diagnóstico seguro de inventario
+- Se añadieron conteos por personaje de componentes recibidos de equipamiento e inventario. La interfaz los muestra cuando una sección está vacía, sin mostrar IDs de instancia, tokens ni credenciales.
