@@ -200,3 +200,12 @@ El usuario pidió poder cambiar de personaje y ejecutar el mismo análisis, adem
 - Se añadió User-Agent identificable en las llamadas a Bungie API.
 - Commits: 004f1dda, 842061c6, ec0f7d0.
 - Pendiente: ejecutar y revisar CI, comprobar despliegue Streamlit y realizar prueba de aislamiento con dos cuentas distintas. El cambio reduce riesgos, pero no constituye certificación de seguridad ni prueba de multiusuario real.
+
+
+## 2026-12-12 — CI de seguridad OAuth: aprobado
+- GitHub Actions ejecución #31: `success`.
+- Commit validado: `596cf4253bc6726bbb37c82e8c7a57fc19b43b7b`.
+- El workflow compiló los módulos Python y ejecutó las pruebas unitarias existentes.
+- Esto confirma que la rama compila y que las pruebas automatizadas pasan; no sustituye una prueba OAuth real ni la prueba simultánea de dos cuentas.
+- Documentación oficial de OAuth Bungie revisada: Authorization Code; clientes Confidential reciben client secret y refresh token; el state debe usarse contra CSRF; redirect URL debe coincidir exactamente con la registrada; no se debe enviar scope dinámico. La implementación actual usa cliente Confidential, state y redirect URI fijo.
+- El portal Bungie diferencia aplicaciones Private y Public principalmente por su descubribilidad; ambas pueden estar activas. Falta comprobar el estado real de JJ2-DESTINY en el portal del propietario.
