@@ -129,3 +129,5 @@ No registrar valores de secretos, access tokens o refresh tokens en memoria, bit
 - `ai_analyst.py` admite cualquier API compatible con OpenAI Chat Completions mediante `AI_API_KEY`, `AI_BASE_URL` y `AI_MODEL` en Streamlit Secrets.
 - La llamada es manual bajo demanda, nunca automática en cada rerun; sin configuración se mantiene el analista local.
 - La clave no se registra ni se expone. La integración no está activada ni probada con un proveedor real mientras el usuario no configure esas credenciales.
+
+- Validación posterior a la integración del adaptador generativo: GitHub Actions ejecución #17 finalizada en `success`; instalación de dependencias, compilación de los cuatro módulos y pruebas unitarias completadas. La API externa sigue sin credenciales y no se ha probado con proveedor real.
