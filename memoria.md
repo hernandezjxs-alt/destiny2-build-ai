@@ -93,3 +93,9 @@ No registrar valores de secretos, access tokens o refresh tokens en memoria, bit
 - Se excluyen perfiles marcados como sobrescritos (`isOverridden`) para evitar leer un perfil antiguo o vacío.
 - Se añadió diagnóstico técnico seguro al fallo de lectura del arsenal (sin mostrar tokens ni credenciales).
 - La extracción de hashes del Manifest tolera componentes ausentes o vacíos.
+
+
+## Robustez de respuestas Bungie
+- La respuesta de componentes puede contener valores escalares (por ejemplo, estadísticas numéricas) además de objetos JSON.
+- El motor normaliza objetos antes de acceder a propiedades y admite valores numéricos directos para estadísticas y Poder.
+- Se filtran entradas inesperadas en sockets, perks y personajes para evitar que un valor entero detenga el procesamiento de todo el arsenal.
