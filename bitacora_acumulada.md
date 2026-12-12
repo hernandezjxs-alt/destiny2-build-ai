@@ -132,3 +132,21 @@ El usuario pidió poder cambiar de personaje y ejecutar el mismo análisis, adem
 - Causa probable localizada en el motor: algunas estadísticas de Bungie llegan como valores numéricos directos, pero el parser asumía que siempre eran objetos con clave `value`.
 - Se añadieron normalizadores de objetos y lectura tolerante de estadísticas/Poder; se validan sockets, perks y componentes antes de leer propiedades.
 - Pendiente: comprobar el despliegue y que el arsenal de la cuenta real se procese correctamente.
+
+
+## 2026-12-12 — Corrección de inventarios por personaje
+
+### Evidencia reportada
+- El usuario confirmó que la Bóveda sí muestra objetos, mientras que equipamiento actual e inventario personal aparecen vacíos.
+- La documentación del contrato Bungie indica que `characterEquipment` y `characterInventories` son respuestas diccionario envueltas en `data`, indexadas por CharacterId.
+
+### Causa identificada y cambio publicado
+- El parser buscaba el CharacterId en el nivel raíz del componente, sin desenvolver primero `component.data`.
+- Se añadió normalización de diccionarios por personaje y se amplió `_items` para leer el objeto interno que contiene `items`.
+- La recolección de hashes del Manifest y el armado del arsenal usan ahora la misma estructura normalizada.
+- La Bóveda conserva su ruta de lectura y no se modifica su comportamiento.
+
+### Validación pendiente
+- Commit publicado: `e027b8c70b219292d041d57aac58a38b1caf3350`.
+- Falta que Streamlit Cloud despliegue y que el usuario vuelva a consultar el arsenal. No se afirma todavía que los objetos personales ya estén visibles.
+- Siguiente fase funcional: motor estadístico Python para progresión de Poder y optimizador de builds PvE/DPS, complementado por analista IA explicable; todas las acciones de equipar/mover seguirán sujetas a aprobación explícita.
