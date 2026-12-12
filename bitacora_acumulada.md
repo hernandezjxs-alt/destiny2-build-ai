@@ -190,3 +190,13 @@ El usuario pidió poder cambiar de personaje y ejecutar el mismo análisis, adem
 - Diseño objetivo: una integración central de Bungie; cada jugador entra mediante OAuth y consulta solo su propia cuenta, sin crear API keys individuales.
 - No se incorporan planes premium ni cobros.
 - Pendiente previo a apertura pública: confirmar requisitos de Bungie para uso público, cuotas, distribución y autorización OAuth; implementar y probar aislamiento de sesiones y credenciales con múltiples usuarios.
+
+
+## 2026-12-11 — Endurecimiento inicial de OAuth multiusuario
+- Se vinculó el OAuth state firmado a la sesión de navegador que inicia la autorización; el callback debe coincidir con el state guardado en esa sesión.
+- El state se consume al validar, tiene TTL y no se puede reutilizar para un segundo callback.
+- El cierre de sesión elimina token, state, perfiles, personajes, referencia del perfil y arsenal de la sesión.
+- Se retiró de la interfaz la visualización del Bungie membership ID.
+- Se añadió User-Agent identificable en las llamadas a Bungie API.
+- Commits: 004f1dda, 842061c6, ec0f7d0.
+- Pendiente: ejecutar y revisar CI, comprobar despliegue Streamlit y realizar prueba de aislamiento con dos cuentas distintas. El cambio reduce riesgos, pero no constituye certificación de seguridad ni prueba de multiusuario real.
