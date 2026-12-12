@@ -14,6 +14,7 @@ from destiny_engine import (
     COMPONENTS,
     build_full_arsenal,
     get_manifest_database,
+    power_upgrade_recommendations,
     weapon_recommendations,
 )
 
@@ -490,6 +491,51 @@ def main():
                     m1.metric("Personajes", len(arsenal["characters"]))
                     m2.metric("Objetos en Bóveda", arsenal["vault_total"])
                     m3.metric("Objetos totales", arsenal["total_items"])
+
+                    character_options = {
+                        f"{data['class_name']} · Luz {data['light']}": cid
+                        for cid, data in arsenal["characters"].items()
+                    }
+                    selected_label = st.selectbox(
+                        "Personaje para analizar y optimizar",
+                        list(character_options.keys()),
+                        key="analysis_character_selector",
+                    )
+                    selected_character_id = character_options[selected_label]
+                    selected_character = arsenal["characters"][selected_character_id]
+
+                    st.markdown(f"### Análisis de {selected_character['class_name']}")
+                    st.markdown("**Mejoras de nivel de Luz disponibles con tu equipo**")
+                    power_upgrades = power_upgrade_recommendations(arsenal, selected_character_id)
+                    if power_upgrades:
+                        st.dataframe(
+                            power_upgrades,
+                            use_container_width=True,
+                            hide_index=True,
+                            column_config={"Icono": st.column_config.ImageColumn("Icono", width="small")},
+                        )
+                        st.caption(
+                            "Estas son piezas de mayor poder que ya posees en el inventario o la Bóveda. "
+                            "La aplicación solo recomienda; no mueve ni equipa objetos."
+                        )
+                    else:
+                        st.info(
+                            "No se detectaron piezas con más poder en el inventario o la Bóveda, "
+                            "o Bungie no devolvió el poder individual de esos objetos."
+                        )
+
+                    st.markdown("**Armas recomendadas para DPS de este personaje**")
+                    character_recommendations = weapon_recommendations(arsenal, selected_character_id)
+                    if character_recommendations:
+                        st.dataframe(
+                            character_recommendations,
+                            use_container_width=True,
+                            hide_index=True,
+                            column_config={"Icono": st.column_config.ImageColumn("Icono", width="small")},
+                        )
+                    else:
+                        st.info("No se encontraron armas especiales o pesadas con datos para evaluar.")
+
                     for character_id, character_data in arsenal["characters"].items():
                         with st.expander(
                             f"{character_data['class_name']} · Luz {character_data['light']} "
@@ -549,22 +595,10 @@ def main():
                         else:
                             st.info("La Bóveda no devolvió objetos.")
 
-                    st.markdown("### Análisis orientativo de armas para DPS")
                     st.caption(
-                        "Ranking heurístico de ventajas reconocidas en armas especiales y pesadas "
-                        "de personajes e inventario de la Bóveda. No es una simulación exacta de daño: "
-                        "el DPS real depende del jefe, fase, buffs, debuffs, mods, subclase y rotación."
+                        "El ranking de armas es heurístico, no una simulación exacta de daño. "
+                        "El DPS real depende del jefe, fase, buffs, debuffs, mods, subclase y rotación."
                     )
-                    recommendations = weapon_recommendations(arsenal)
-                    if recommendations:
-                        st.dataframe(
-                            recommendations,
-                            use_container_width=True,
-                            hide_index=True,
-                            column_config={"Icono": st.column_config.ImageColumn("Icono", width="small")},
-                        )
-                    else:
-                        st.info("No se encontraron armas especiales o pesadas para puntuar.")
             elif "destiny_characters" in st.session_state:
                 st.warning("Bungie no devolvió personajes para este perfil.")
 
