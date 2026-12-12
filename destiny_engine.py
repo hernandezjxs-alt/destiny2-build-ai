@@ -206,13 +206,16 @@ def _collect_hashes(profile_response: dict) -> tuple[set[int], set[int], set[int
             except (TypeError, ValueError):
                 pass
 
-    for component_name in ("profileInventory",):
-        for item in ((profile_response.get(component_name) or {}).get("data") or {}).get("items") or []:
-            add_item(item)
+    # Use the same tolerant component reader used by the renderer. Bungie
+    # components can be absent for privacy reasons or contain empty data.
+    for item in _items(profile_response.get("profileInventory")):
+        add_item(item)
     for component_name in ("characterInventories", "characterEquipment"):
-        for component in (profile_response.get(component_name) or {}).values():
-            for item in ((component or {}).get("data") or {}).get("items") or []:
-                add_item(item)
+        component_map = profile_response.get(component_name) or {}
+        if isinstance(component_map, dict):
+            for component in component_map.values():
+                for item in _items(component):
+                    add_item(item)
     return item_hashes, stat_hashes, bucket_hashes
 
 
