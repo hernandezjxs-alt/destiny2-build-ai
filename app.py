@@ -1,0 +1,21 @@
+import streamlit as st
+
+st.set_page_config(page_title="Destiny 2 Build AI", page_icon="🎯", layout="wide")
+st.title("🎯 Destiny 2 Build AI")
+st.caption("Optimizador de builds · Hechicero · DPS contra jefes PvE")
+st.info("Base inicial del proyecto. La conexión con Bungie se habilitará después de registrar la aplicación y configurar el callback OAuth verificado.")
+with st.sidebar:
+    st.header("Configuración")
+    st.write("Plataforma: **PlayStation**")
+    st.write("Personaje: **Hechicero**")
+    st.write("Objetivo: **Máximo DPS contra jefes (PvE)**")
+    st.write("Autonomía: **Requiere aprobación para equipar**")
+st.subheader("Estado de conexión")
+st.warning("Bungie: no conectado. Configura los datos de la aplicación en Streamlit Secrets; nunca pegues claves en el chat ni en GitHub.")
+st.subheader("Próximas etapas")
+cols = st.columns(3)
+cols[0].metric("OAuth", "Pendiente")
+cols[1].metric("Inventario", "Pendiente")
+cols[2].metric("Optimizador DPS", "Pendiente")
+st.markdown("### Seguridad")
+st.write("La aplicación funcionará en modo de solo lectura inicialmente. Cualquier acción futura para equipar objetos exigirá una revisión y aprobación explícita.")
