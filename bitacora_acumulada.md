@@ -40,3 +40,24 @@
 4. Pulsar Consultar perfiles vinculados y verificar que aparece PlayStation.
 5. Si hay error, registrar el mensaje no sensible y corregir OAuth/configuración.
 6. Continuar con lectura de personajes e inventario.
+
+
+## 2026-12-11 — Consulta consolidada de arsenal y Bóveda
+
+### Solicitud
+El usuario pidió incorporar en una sola entrega la consulta de los demás personajes y la Bóveda, evitando continuar con cambios fragmentados.
+
+### Implementación publicada
+- Se añadió una consulta única a GetProfile con componentes 100, 102, 200, 201, 205 y datos de instancia.
+- Se recuperan los personajes disponibles.
+- Se separa el equipamiento actual de cada personaje de su inventario no equipado.
+- Se incorpora ProfileInventories para consultar los objetos de la Bóveda.
+- La interfaz presenta secciones desplegables por personaje y Bóveda, además de conteos.
+- Se reemplazó la consulta separada de equipamiento por el botón “Consultar arsenal completo (3 personajes + Bóveda)”.
+- Se normaliza la respuesta de Bungie antes de construir las tablas para evitar asumir que cada componente es una lista directa.
+- No se habilitaron acciones para transferir ni equipar objetos.
+
+### Validación pendiente
+- El commit se publicó en GitHub, pero aún debe comprobarse la ejecución real en Streamlit Cloud con la cuenta del usuario.
+- La tabla muestra hashes de Bungie; falta integrar el Destiny Manifest para resolver nombres, iconos, perks y estadísticas.
+- Confirmar que el permiso Bungie ReadDestinyInventoryAndVault esté habilitado y que la privacidad de inventario permita leer los datos.
