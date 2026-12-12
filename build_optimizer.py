@@ -259,6 +259,99 @@ def recommend_loadouts(
     return output
 
 
+def recommend_armor_set(
+    arsenal: dict,
+    character_id: str,
+    priority_stats: list[str] | None = None,
+) -> dict:
+    """Choose one owned armor piece per armor slot using visible base stats."""
+    character = (arsenal.get("characters") or {}).get(str(character_id))
+    if not character:
+        return {"available": False, "reason": "No se encontró el personaje."}
+    priorities = [s for s in (priority_stats or ["Resiliencia", "Disciplina"]) if s in ARMOR_STATS]
+    if not priorities:
+        priorities = ["Resiliencia", "Disciplina"]
+    armor_buckets = {
+        3448274439: "Casco", 3551918588: "Brazos", 14239492: "Pecho",
+        20886954: "Piernas", 1585787867: "Objeto de clase",
+    }
+    rows = _all_character_items(character) + _eligible_vault_items(
+        arsenal, character.get("class_name", "")
+    )
+    grouped: dict[int, list[dict]] = {bucket: [] for bucket in armor_buckets}
+    for row in rows:
+        bucket = _number(row.get("_bucket_hash"))
+        if bucket is None or int(bucket) not in grouped:
+            continue
+        # Only accept armor-like items; a class item can have no stat totals.
+        item_type = str(row.get("Tipo") or "").casefold()
+        if "armadura" not in item_type and int(bucket) != 1585787867:
+            continue
+        grouped[int(bucket)].append(row)
+
+    if any(not grouped[bucket] for bucket in armor_buckets):
+        missing = [armor_buckets[b] for b in armor_buckets if not grouped[b]]
+        return {"available": False, "reason": "Faltan piezas para completar el set: " + ", ".join(missing)}
+
+    def stats_for(row: dict) -> dict:
+        stats = {name: 0 for name in ARMOR_STATS}
+        for part in str(row.get("Estadísticas") or "").split(" | "):
+            if ": " not in part:
+                continue
+            name, raw = part.rsplit(": ", 1)
+            value = _number(raw)
+            if name in stats and value is not None:
+                stats[name] = int(value)
+        return stats
+
+    # Keep the candidate space bounded: best 8 per slot by weighted priority.
+    for bucket, candidates in grouped.items():
+        candidates.sort(
+            key=lambda row: sum(stats_for(row)[stat] for stat in priorities),
+            reverse=True,
+        )
+        grouped[bucket] = candidates[:8]
+
+    best_set = None
+    best_score = -1
+    bucket_order = list(armor_buckets)
+    for combination in product(*(grouped[bucket] for bucket in bucket_order)):
+        instances = [row.get("Instancia") for row in combination]
+        if len(set(instances)) < len(instances):
+            continue
+        totals = {name: 0 for name in ARMOR_STATS}
+        for row in combination:
+            for name, value in stats_for(row).items():
+                totals[name] += value
+        # Priority order is weighted; remaining stats break ties.
+        score = sum(totals[stat] * (len(priorities) - i + 1) for i, stat in enumerate(priorities))
+        score += sum(totals.values()) / 1000
+        if score > best_score:
+            best_score = score
+            best_set = (combination, totals)
+
+    if not best_set:
+        return {"available": False, "reason": "No se pudo construir un conjunto sin duplicar piezas."}
+    combination, totals = best_set
+    pieces = []
+    for row in combination:
+        pieces.append({
+            "Ranura": row.get("Ranura"),
+            "Pieza": row.get("Nombre"),
+            "Estadísticas": row.get("Estadísticas"),
+            "Ubicación": "Bóveda" if row in (arsenal.get("vault") or []) else "Personaje",
+            "Instancia": row.get("Instancia"),
+        })
+    return {
+        "available": True,
+        "priority_stats": priorities,
+        "pieces": pieces,
+        "totals": totals,
+        "tiers": {name: value // 10 for name, value in totals.items()},
+        "note": "Optimización de estadísticas base visibles; no aplica mods ni calcula cooldowns del sandbox actual.",
+    }
+
+
 def armor_stat_summary(character: dict) -> dict:
     totals = {stat: 0 for stat in ARMOR_STATS}
     pieces = 0
