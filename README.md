@@ -11,7 +11,7 @@ Aplicación Streamlit para analizar el equipamiento de Destiny 2 y preparar buil
 - Despliegue: Streamlit Community Cloud.
 
 ## Estado actual
-**Fase 2 — conexión OAuth y consulta consolidada del arsenal implementadas.**
+**Fase 3 — consulta integral del arsenal, resolución mediante Manifest y ranking inicial de DPS implementados.**
 
 La aplicación:
 - Lee API Key, OAuth Client ID y OAuth Client Secret desde Streamlit Secrets.
@@ -43,8 +43,12 @@ Mantener habilitado ReadDestinyInventoryAndVault y deshabilitado MoveEquipDestin
 
 ## Limitaciones conocidas
 - La sesión y los tokens viven en st.session_state; al perderse la sesión del navegador o reiniciarse el proceso, puede ser necesario volver a autorizar.
-- La consulta consolidada obtiene personajes, equipamiento, inventarios individuales y Bóveda con GetProfile y componentes 100, 102, 200, 201, 205 y componentes de instancia.
-- Los objetos se muestran inicialmente mediante hashes de Bungie; la resolución de nombres, iconos, perks y estadísticas legibles requiere integrar el Destiny Manifest.
+- La consulta consolidada obtiene personajes, equipamiento, inventarios individuales y Bóveda mediante GetProfile y componentes de perfil/personaje/objeto.
+- Descarga y utiliza el Destiny Manifest móvil en español para resolver nombres, iconos, descripciones, ranuras, tipos y definiciones de objetos.
+- Enriquecer objetos con estadísticas de instancia y perks/sockets cuando Bungie los devuelve.
+- Presenta estadísticas agregadas de la armadura equipada.
+- Genera un ranking heurístico de armas especiales y pesadas con perks conocidos de DPS, incluyendo armas de personajes y Bóveda.
+- El ranking es orientativo, no una simulación exacta de daño ni una garantía de máximo DPS. El DPS real depende del encuentro, fase, buffs/debuffs, mods, subclase, rotación y sandbox vigente.
 - El identificador de plataforma PlayStation es 2 en Bungie Platform API; las cuentas con Cross Save pueden mostrar más de una membresía.
 - La app no realiza transferencias, cambios de equipamiento ni acciones de escritura.
 
