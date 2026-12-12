@@ -173,6 +173,7 @@ def bungie_get(config: dict, access_token: str, path: str, params=None) -> dict:
             "X-API-Key": config["api_key"],
             "Authorization": f"Bearer {access_token}",
             "X-Requested-With": "XMLHttpRequest",
+            "User-Agent": "Destiny2-Build-AI/0.1 (+https://destiny2-build-ai-6dwoz7gekw4tacyjyhufde.streamlit.app/)",
         },
         params=params or {},
         timeout=30,
