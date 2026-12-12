@@ -289,6 +289,9 @@ def _extract_item_rows(
             "_ammo_type": (definition.get("equippingBlock") or {}).get("ammoType"),
             "_item_type": definition.get("itemType"),
             "_damage_type": definition.get("defaultDamageType"),
+            "_bucket_hash": item.get("bucketHash"),
+            "_power": (item.get("primaryStat") or {}).get("value"),
+            "_class_type": definition.get("classType", 0),
         })
     return rows
 
@@ -391,3 +394,61 @@ def weapon_recommendations(arsenal: dict, character_id: str | None = None) -> li
             })
     candidates.sort(key=lambda item: item["Puntuación orientativa"], reverse=True)
     return candidates[:20]
+
+
+def power_upgrade_recommendations(arsenal: dict, character_id: str) -> list[dict]:
+    """Compare each character's equipped item with higher-power owned alternatives."""
+    character = (arsenal.get("characters") or {}).get(str(character_id))
+    if not character:
+        return []
+    class_name = character.get("class_name", "Personaje")
+    class_type = {"Titán": 0, "Cazador": 1, "Hechicero": 2}.get(class_name)
+    equipped = character.get("equipped", [])
+    candidates = []
+    for row in character.get("inventory", []):
+        candidates.append((row, f"{class_name} · Inventario"))
+    for row in arsenal.get("vault", []):
+        item_class = row.get("_class_type", 0)
+        if class_type is None or item_class in (0, class_type):
+            candidates.append((row, "Bóveda"))
+    best_equipped: dict[str, dict] = {}
+    for row in equipped:
+        bucket = str(row.get("_bucket_hash") or row.get("Ranura") or "")
+        power = row.get("_power")
+        if power is None:
+            continue
+        current = best_equipped.get(bucket)
+        if current is None or int(power) > int(current.get("_power") or 0):
+            best_equipped[bucket] = row
+
+    recommendations = []
+    seen = set()
+    for row, source in candidates:
+        bucket = str(row.get("_bucket_hash") or row.get("Ranura") or "")
+        current = best_equipped.get(bucket)
+        new_power = row.get("_power")
+        old_power = (current or {}).get("_power")
+        if not current or new_power is None or old_power is None:
+            continue
+        try:
+            gain = int(new_power) - int(old_power)
+        except (TypeError, ValueError):
+            continue
+        instance = row.get("Instancia")
+        if gain <= 0 or not instance or instance in seen:
+            continue
+        seen.add(instance)
+        recommendations.append({
+            "Ranura": row.get("Ranura"),
+            "Objeto actual": current.get("Nombre"),
+            "Poder actual": old_power,
+            "Mejora disponible": row.get("Nombre"),
+            "Poder disponible": new_power,
+            "Ganancia": f"+{gain}",
+            "Ubicación": source,
+            "Ventajas": row.get("Ventajas"),
+            "Icono": row.get("Icono"),
+            "_gain": gain,
+        })
+    recommendations.sort(key=lambda item: item["_gain"], reverse=True)
+    return [{k: v for k, v in row.items() if not k.startswith("_")} for row in recommendations]
