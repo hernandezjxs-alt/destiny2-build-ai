@@ -112,3 +112,8 @@ El usuario pidió poder cambiar de personaje y ejecutar el mismo análisis, adem
 - La comparación depende de que Bungie entregue primaryStat por objeto y de que el perfil permita leer inventario y Bóveda.
 - El comparador indica mejoras por ranura; el cálculo final del Poder total puede estar sujeto a reglas, límites y sistemas de progresión vigentes dentro del juego.
 - La configuración automática actual selecciona el personaje y calcula recomendaciones; no ejecuta acciones dentro del juego.
+
+
+## 2026-12-11 — Tema oscuro permanente
+- Se creó `.streamlit/config.toml` con `base = "dark"` y una paleta azul oscura.
+- La interfaz queda configurada para iniciar siempre en modo oscuro, independientemente del tema del dispositivo.
