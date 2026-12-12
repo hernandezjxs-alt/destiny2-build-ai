@@ -57,18 +57,26 @@ def get_bungie_config():
 
 
 def make_signed_state(client_secret: str) -> str:
+    """Create a short-lived OAuth state and bind it to this Streamlit browser session."""
     issued_at = str(int(time.time()))
-    nonce = secrets.token_urlsafe(24)
+    nonce = secrets.token_urlsafe(32)
     payload = f"{issued_at}.{nonce}"
     signature = hmac.new(
         client_secret.encode("utf-8"),
         payload.encode("utf-8"),
         hashlib.sha256,
     ).hexdigest()
-    return f"{payload}.{signature}"
+    state = f"{payload}.{signature}"
+    # Streamlit session_state is isolated per browser session; this prevents
+    # another user's callback or a replayed callback from being accepted here.
+    st.session_state["bungie_oauth_state"] = state
+    return state
 
 
 def verify_signed_state(state: str, client_secret: str) -> bool:
+    expected_state = st.session_state.pop("bungie_oauth_state", None)
+    if not expected_state or not hmac.compare_digest(str(expected_state), str(state)):
+        return False
     try:
         issued_at, nonce, supplied_signature = state.split(".", 2)
         payload = f"{issued_at}.{nonce}"
