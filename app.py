@@ -18,6 +18,13 @@ from destiny_engine import (
     weapon_recommendations,
 )
 
+from build_optimizer import (
+    ENCOUNTER_LABELS,
+    analyst_summary,
+    power_analysis,
+    recommend_loadouts,
+)
+
 APP_URL = "https://destiny2-build-ai-6dwoz7gekw4tacyjyhufde.streamlit.app/"
 BUNGIE_AUTHORIZE_URL = "https://www.bungie.net/en/oauth/authorize"
 BUNGIE_TOKEN_URL = "https://www.bungie.net/platform/app/oauth/token/"
@@ -305,12 +312,12 @@ def process_oauth_callback(config: dict):
 
 def main():
     st.title("🎯 Destiny 2 Build AI")
-    st.caption("Optimizador de builds · Hechicero · DPS contra jefes PvE")
+    st.caption("Analizador de arsenal · Titán, Cazador y Hechicero · Builds PvE")
 
     with st.sidebar:
         st.header("Configuración")
         st.write("**Plataforma:** PlayStation")
-        st.write("**Personaje:** Hechicero")
+        st.write("**Personajes:** Titán · Cazador · Hechicero")
         st.write("**Objetivo:** Máximo DPS contra jefes (PvE)")
         st.write("**Autonomía:** aprobación obligatoria para equipar")
         st.divider()
@@ -520,7 +527,84 @@ def main():
                     selected_character_id = character_options[selected_label]
                     selected_character = arsenal["characters"][selected_character_id]
 
-                    st.markdown(f"### Análisis de {selected_character['class_name']}")
+                    st.markdown(f"### Centro de análisis · {selected_character['class_name']}")
+                    encounter_labels = {
+                        "Ventana corta / daño explosivo": "burst",
+                        "Fase larga / daño sostenido": "sustained",
+                        "Jefe con punto crítico / precisión": "precision",
+                    }
+                    encounter_label = st.selectbox(
+                        "Perfil del encuentro",
+                        list(encounter_labels.keys()),
+                        index=1,
+                        key="encounter_profile",
+                        help="Ajusta la ponderación de ventajas. No simula el daño real del jefe.",
+                    )
+                    encounter_key = encounter_labels[encounter_label]
+                    power_report = power_analysis(arsenal, selected_character_id)
+                    builds = recommend_loadouts(
+                        arsenal, selected_character_id, encounter=encounter_key, top_n=5
+                    )
+
+                    st.markdown("#### Progresión de Poder")
+                    if power_report.get("available"):
+                        p1, p2, p3 = st.columns(3)
+                        p1.metric("Poder de equipo estimado", power_report["gear_max_estimate"])
+                        p2.metric(
+                            "Equipo actualmente equipado",
+                            power_report["equipped_gear_estimate"]
+                            if power_report["equipped_gear_estimate"] is not None else "—",
+                        )
+                        p3.metric(
+                            "Mejora potencial",
+                            f"+{power_report['potential_gain']}"
+                            if power_report["potential_gain"] is not None and power_report["potential_gain"] > 0
+                            else "—",
+                        )
+                        st.dataframe(
+                            [
+                                {k: v for k, v in row.items()}
+                                for row in power_report["slots"]
+                            ],
+                            use_container_width=True,
+                            hide_index=True,
+                        )
+                        st.caption(
+                            power_report["method"]
+                            + " No incluye el bonus del artefacto ni reemplaza el valor oficial de Bungie."
+                        )
+                    else:
+                        st.warning(power_report.get("reason", "No hay datos suficientes para estimar el Poder."))
+                        if power_report.get("slots"):
+                            st.dataframe(power_report["slots"], use_container_width=True, hide_index=True)
+
+                    st.markdown("#### Builds de armas recomendadas")
+                    st.caption(
+                        f"Perfil evaluado: {ENCOUNTER_LABELS[encounter_key]}. "
+                        "Puntuación heurística explicable; no es DPS medido ni garantiza el mejor resultado."
+                    )
+                    if builds:
+                        for index, build in enumerate(builds, start=1):
+                            with st.expander(
+                                f"Build {index} · Puntuación {build['Puntuación orientativa']}",
+                                expanded=index == 1,
+                            ):
+                                st.dataframe(build["Armas"], use_container_width=True, hide_index=True)
+                                st.write(
+                                    "**Sinergias detectadas:** "
+                                    + (", ".join(build["Sinergias detectadas"]) or "Sin ventajas reconocidas")
+                                )
+                    else:
+                        st.info(
+                            "No hay suficientes armas identificadas para formar una combinación de "
+                            "munición principal, especial y pesada."
+                        )
+
+                    st.markdown("#### Analista de equipo")
+                    for note in analyst_summary(power_report, builds, selected_character):
+                        st.write(f"• {note}")
+
+                    st.markdown("#### Comparador de piezas para subir Luz")
                     st.markdown("**Mejoras de nivel de Luz disponibles con tu equipo**")
                     power_upgrades = power_upgrade_recommendations(arsenal, selected_character_id)
                     if power_upgrades:
@@ -621,9 +705,9 @@ def main():
     st.divider()
     st.subheader("Estado del proyecto")
     c1, c2, c3 = st.columns(3)
-    c1.metric("OAuth", "Disponible")
-    c2.metric("Perfiles", "Pendiente de consulta")
-    c3.metric("Optimizador DPS", "Análisis inicial")
+    c1.metric("OAuth", "Bungie API")
+    c2.metric("Análisis", "3 clases")
+    c3.metric("Builds", "Heurístico explicable")
 
     st.markdown("### Seguridad y alcance")
     st.write(
