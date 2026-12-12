@@ -209,3 +209,14 @@ El usuario pidió poder cambiar de personaje y ejecutar el mismo análisis, adem
 - Esto confirma que la rama compila y que las pruebas automatizadas pasan; no sustituye una prueba OAuth real ni la prueba simultánea de dos cuentas.
 - Documentación oficial de OAuth Bungie revisada: Authorization Code; clientes Confidential reciben client secret y refresh token; el state debe usarse contra CSRF; redirect URL debe coincidir exactamente con la registrada; no se debe enviar scope dinámico. La implementación actual usa cliente Confidential, state y redirect URI fijo.
 - El portal Bungie diferencia aplicaciones Private y Public principalmente por su descubribilidad; ambas pueden estar activas. Falta comprobar el estado real de JJ2-DESTINY en el portal del propietario.
+
+
+## 2026-12-12 — Corrección del error OAuth `state`
+- El usuario reportó rechazo de validación de `state` al volver desde Bungie.
+- Se identificó que la validación dependía de un valor en `st.session_state`, frágil ante el cambio de sesión de ejecución durante el redirect OAuth.
+- Se cambió a `state` stateless firmado con HMAC, nonce aleatorio y TTL de 10 minutos.
+- Se actualizaron README y memoria para reflejar el alcance correcto: uso personal exclusivo, no servicio público multiusuario.
+- Commit de código: `196fd4ab2863549414537d163b64a53d5761cb8e`.
+- Commit README: `595175887116a4045c0fdf4d60ac3513b2bc8f2e`.
+- Commit memoria: `199b223cbaa9c08a61aee0d87e35927bc2262f0e`.
+- Pendiente crítico: probar OAuth en el despliegue real y aplicar allowlist con el Bungie membership ID del propietario antes de considerar que el acceso está limitado a una sola cuenta.
