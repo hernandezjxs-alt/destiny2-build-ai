@@ -131,3 +131,12 @@ No registrar valores de secretos, access tokens o refresh tokens en memoria, bit
 - La clave no se registra ni se expone. La integración no está activada ni probada con un proveedor real mientras el usuario no configure esas credenciales.
 
 - Validación posterior a la integración del adaptador generativo: GitHub Actions ejecución #17 finalizada en `success`; instalación de dependencias, compilación de los cuatro módulos y pruebas unitarias completadas. La API externa sigue sin credenciales y no se ha probado con proveedor real.
+
+
+## Modelo de publicación elegido — 2026-12-11
+- Decisión del propietario: **A — aplicación pública gratuita para cualquier jugador**.
+- No se solicitará que cada jugador cree ni registre su propia API key de Bungie.
+- La aplicación utilizará una integración central registrada por el propietario, sujeta a las condiciones, límites, aprobación y políticas vigentes de Bungie.
+- Cada jugador autorizará individualmente su cuenta mediante OAuth; los tokens serán propios de su sesión y nunca se compartirán entre usuarios.
+- El usuario solo podrá consultar sus propios personajes, inventario y Bóveda. No se ofrecerán funciones de pago ni premium en el alcance elegido.
+- Antes de anunciar disponibilidad pública, verificar con Bungie los requisitos para distribución/uso público, cuotas, OAuth y tratamiento de datos. No se presume que el registro actual ya tenga aprobación para uso público a escala.
