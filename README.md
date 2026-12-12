@@ -77,3 +77,9 @@ Para pruebas locales, crea .streamlit/secrets.toml con las tres entradas indicad
 ## Apariencia
 - Tema oscuro permanente configurado desde `.streamlit/config.toml` para toda la aplicación Streamlit.
 - Paleta oscura azul; no depende de la preferencia visual del navegador.
+
+
+## Integridad de perfiles y diagnóstico
+- Se prioriza el perfil Cross Save principal que Bungie declara compatible con PlayStation.
+- Los perfiles sobrescritos se descartan para evitar consultar datos antiguos.
+- Ante errores del arsenal se presenta un diagnóstico técnico acotado sin exponer credenciales.
