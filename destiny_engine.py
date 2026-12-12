@@ -134,9 +134,27 @@ def _fetch_definitions(db_path: str, table: str, hashes: set[int]) -> dict[int, 
     return result
 
 
+def _as_dict(value) -> dict:
+    """Return a mapping only when Bungie's JSON value is actually an object."""
+    return value if isinstance(value, dict) else {}
+
+
 def _component_data(item_components: dict, component_name: str) -> dict:
-    component = item_components.get(component_name) or {}
-    return component.get("data") or {}
+    component = _as_dict(item_components).get(component_name)
+    return _as_dict(_as_dict(component).get("data"))
+
+
+def _primary_power(item: dict):
+    primary = _as_dict(item).get("primaryStat")
+    if isinstance(primary, dict):
+        return primary.get("value")
+    return primary if isinstance(primary, (int, float)) else None
+
+
+def _stat_value(value):
+    if isinstance(value, dict):
+        return value.get("value")
+    return value if isinstance(value, (int, float)) else None
 
 
 def _item_instance_details(item_components: dict, instance_id: str) -> dict:
@@ -183,22 +201,29 @@ def _collect_hashes(profile_response: dict) -> tuple[set[int], set[int], set[int
         except (TypeError, ValueError):
             pass
         instance_id = str(item.get("itemInstanceId") or "")
-        stats = (stats_by_instance.get(instance_id) or {}).get("stats") or {}
+        instance_stats = _as_dict(stats_by_instance.get(instance_id))
+        stats = _as_dict(instance_stats.get("stats"))
         for stat_hash in stats:
             try:
                 stat_hashes.add(int(stat_hash))
             except (TypeError, ValueError):
                 pass
-        sockets = (sockets_by_instance.get(instance_id) or {}).get("sockets") or []
+        socket_component = _as_dict(sockets_by_instance.get(instance_id))
+        sockets = socket_component.get("sockets") or []
         for socket in sockets:
+            if not isinstance(socket, dict):
+                continue
             try:
                 plug_hash = int(socket.get("plugHash") or 0)
                 if plug_hash:
                     item_hashes.add(plug_hash)
             except (TypeError, ValueError):
                 pass
-        perks = (perks_by_instance.get(instance_id) or {}).get("perks") or []
+        perk_component = _as_dict(perks_by_instance.get(instance_id))
+        perks = perk_component.get("perks") or []
         for perk in perks:
+            if not isinstance(perk, dict):
+                continue
             try:
                 perk_hash = int(perk.get("perkHash") or 0)
                 if perk_hash:
@@ -237,18 +262,20 @@ def _extract_item_rows(
         definition = item_defs.get(item_hash) or {}
         instance_id = str(item.get("itemInstanceId") or "")
         details = _item_instance_details(item_components, instance_id)
-        stats_data = (details.get("stats") or {}).get("stats") or {}
+        stats_data = _as_dict(_as_dict(details.get("stats")).get("stats"))
         stat_values = []
         for stat_hash, stat_value in stats_data.items():
             try:
                 stat_definition = stat_defs.get(int(stat_hash)) or {}
                 stat_name = _definition_name(stat_definition) or f"Stat {stat_hash}"
-                stat_values.append((stat_name, (stat_value or {}).get("value")))
+                stat_values.append((stat_name, _stat_value(stat_value)))
             except (TypeError, ValueError):
                 continue
         stat_values.sort(key=lambda pair: pair[0])
         socket_rows = []
-        for socket in (details.get("sockets") or {}).get("sockets") or []:
+        for socket in _as_dict(details.get("sockets")).get("sockets") or []:
+            if not isinstance(socket, dict):
+                continue
             plug_hash = socket.get("plugHash")
             try:
                 plug_definition = item_defs.get(int(plug_hash)) or {}
@@ -257,7 +284,9 @@ def _extract_item_rows(
             plug_name = _definition_name(plug_definition)
             if plug_name:
                 socket_rows.append(plug_name)
-        for perk in (details.get("perks") or {}).get("perks") or []:
+        for perk in _as_dict(details.get("perks")).get("perks") or []:
+            if not isinstance(perk, dict):
+                continue
             try:
                 perk_definition = item_defs.get(int(perk.get("perkHash"))) or {}
             except (TypeError, ValueError):
@@ -272,7 +301,9 @@ def _extract_item_rows(
         except (TypeError, ValueError):
             bucket_definition = {}
         bucket_name = _definition_name(bucket_definition) or "Otra ranura"
-        display = definition.get("displayProperties") or {}
+        display = _as_dict(definition.get("displayProperties"))
+        equipping_block = _as_dict(definition.get("equippingBlock"))
+        power = _primary_power(item)
         rows.append({
             "Nombre": display.get("name") or definition.get("itemTypeDisplayName") or f"Objeto {item_hash}",
             "Icono": _icon_url(definition),
@@ -280,27 +311,27 @@ def _extract_item_rows(
             "Tipo": definition.get("itemTypeDisplayName") or "",
             "Arquetipo": definition.get("itemSubType") or "",
             "Ranura": bucket_name,
-            "Munición": {1: "Principal", 2: "Especial", 3: "Pesada"}.get(definition.get("equippingBlock", {}).get("ammoType"), "—"),
+            "Munición": {1: "Principal", 2: "Especial", 3: "Pesada"}.get(equipping_block.get("ammoType"), "—"),
             "Elemento": {1: "Cinético", 2: "Arco", 3: "Solar", 4: "Vacío", 6: "Estasis", 7: "Filamento", 8: "Prisma"}.get(definition.get("defaultDamageType"), "—"),
-            "Poder": (item.get("primaryStat") or {}).get("value"),
+            "Poder": power,
             "Equipado": bool(item.get("isEquipped")),
             "Ventajas": " · ".join(socket_rows),
             "Estadísticas": " | ".join(f"{name}: {value}" for name, value in stat_values),
             "Objeto hash": item_hash,
             "Instancia": instance_id or "—",
             "_perk_names": socket_rows,
-            "_ammo_type": (definition.get("equippingBlock") or {}).get("ammoType"),
+            "_ammo_type": equipping_block.get("ammoType"),
             "_item_type": definition.get("itemType"),
             "_damage_type": definition.get("defaultDamageType"),
             "_bucket_hash": item.get("bucketHash"),
-            "_power": (item.get("primaryStat") or {}).get("value"),
+            "_power": power,
             "_class_type": definition.get("classType", 0),
         })
     return rows
 
 
 def _items(component: dict) -> list[dict]:
-    data = (component or {}).get("data") or {}
+    data = _as_dict(_as_dict(component).get("data"))
     if isinstance(data, dict):
         values = data.get("items") or []
     elif isinstance(data, list):
@@ -344,8 +375,10 @@ def build_full_arsenal(profile_response: dict, manifest_db_path: str) -> dict:
     result = {"characters": {}, "vault": [], "vault_total": 0, "total_items": 0}
 
     for character_id, character in characters_data.items():
-        inventory_items = _items(character_inventories.get(str(character_id)))
-        equipment_items = _items(character_equipment.get(str(character_id)))
+        if not isinstance(character, dict):
+            continue
+        inventory_items = _items(_as_dict(character_inventories).get(str(character_id)))
+        equipment_items = _items(_as_dict(character_equipment).get(str(character_id)))
         class_name = class_names.get(character.get("classType"), "Personaje")
         equipped = _extract_item_rows(equipment_items, item_components, item_defs, stat_defs, bucket_defs)
         inventory = _extract_item_rows(inventory_items, item_components, item_defs, stat_defs, bucket_defs)
